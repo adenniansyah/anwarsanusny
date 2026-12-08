@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anwar Sanusny — Konsultan Pembangunan & Arsitektur</title>
+<meta name="claude:search" content="Portofolio konsultan pembangunan dan arsitektur dengan rumah 2 lantai yang terbangun dari pondasi hingga atap saat halaman digulir, dari studio putih sampai senja. Pengunjung bisa memilih lantai, kolam, atau carport untuk melihat denah 3D serta rincian ukuran, material, alat, dan tahapan kerja. Gaya website arsitektur sinematik dengan render 3D.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3efe8; --text:#1d1d1b; --muted:#6b675f; --line:#e0d9cc;
+    --accent:#e8762b; --card:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;line-height:1.6}
+  .mono{font-family:'IBM Plex Mono',monospace}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;
+      padding:16px 5vw;background:rgba(243,239,232,.82);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .logo{font-weight:700;letter-spacing:.04em}
+  nav .logo span{color:var(--accent)}
+  nav ul{display:flex;gap:28px;list-style:none;align-items:center}
+  nav a{color:var(--muted);text-decoration:none;font-size:.95rem}
+  nav a:hover,nav a:focus-visible{color:var(--text)}
+  nav a.pill{background:var(--accent);color:#fff;padding:8px 16px;border-radius:999px}
+
+  /* HERO 3D */
+  #hero{position:relative;height:560vh}
+  .stage{position:sticky;top:0;height:100vh;min-height:560px;overflow:hidden}
+  #scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+  #seq{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .6s}
+  .stage.live #seq{opacity:0}
+  .stage::after{content:'';position:absolute;inset:0;pointer-events:none;transition:opacity .6s;
+    background:linear-gradient(90deg,rgba(243,239,232,.92),rgba(243,239,232,0) 52%)}
+  .stage.plan::after,.stage.built::after{opacity:0}
+  .hero-text,#tip,#unit,.hint,#floors,#fade,#labels,.phase{z-index:2}
+  #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  #labels span{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.92);color:var(--text);font-size:.72rem;
+    padding:3px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:opacity .3s}
+  .hero-text{position:absolute;left:5vw;top:50%;transform:translateY(-50%);max-width:430px;pointer-events:none;transition:opacity .5s}
+  .hero-text a{pointer-events:auto}
+  .tag{font-size:.8rem;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+  h1{font-family:'Instrument Serif',serif;font-size:clamp(2.9rem,6.2vw,5.4rem);line-height:.98;margin-bottom:18px;font-weight:400;letter-spacing:-.01em}
+  h1 em{font-style:italic;color:var(--accent)}
+  .cue{margin-top:26px;font-size:.78rem;color:var(--muted);letter-spacing:.08em}
+  .phase{position:absolute;left:5vw;bottom:34px;width:min(360px,80vw);display:flex;flex-direction:column;gap:2px;
+         opacity:0;transition:opacity .5s;pointer-events:none}
+  .phase span{color:var(--accent);font-size:.75rem;letter-spacing:.14em}
+  .phase b{font-family:'Instrument Serif',serif;font-weight:400;font-size:2.1rem;line-height:1.1}
+  .phase small{color:var(--muted);font-size:.92rem}
+  .phase i{display:block;height:2px;background:var(--line);margin-top:12px;position:relative}
+  .phase i::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p,0%);background:var(--accent)}
+  h2{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.15;margin-bottom:18px;font-weight:500}
+  p.lead{color:var(--muted);font-size:1.08rem;margin-bottom:26px}
+  .btn{display:inline-block;padding:12px 24px;background:var(--accent);color:#fff;text-decoration:none;font-weight:500;
+       border-radius:999px;border:0;font:inherit;cursor:pointer;transition:background .2s}
+  .btn:hover,.btn:focus-visible{background:#cf6420}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--text)}
+  .btn.ghost:hover{background:var(--text);color:#fff}
+  .hint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);font-size:.8rem;color:var(--muted);white-space:nowrap;
+        background:rgba(255,255,255,.88);padding:8px 16px;border-radius:999px;pointer-events:none;transition:opacity .5s}
+
+  #floors{position:absolute;right:3vw;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;transition:opacity .5s}
+  #floors button{min-width:58px;padding:0 10px;height:32px;border-radius:8px;border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.85);
+                 font:500 .8rem 'IBM Plex Mono',monospace;color:var(--text);cursor:pointer;transition:.2s}
+  #floors button:hover,#floors button:focus-visible,#floors button.on{background:var(--accent);color:#fff}
+  .hide{opacity:0;pointer-events:none!important}
+  .hide *{pointer-events:none!important}
+
+  #tip{position:absolute;pointer-events:none;background:#fff;color:var(--text);font-size:.8rem;
+       padding:6px 12px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.12);opacity:0;transition:opacity .15s;white-space:nowrap}
+  #tip b{color:var(--accent)}
+  #fade{position:absolute;inset:0;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .35s ease}
+  #fade.on{opacity:1}
+
+  #unit{position:absolute;right:4vw;top:calc(50% + 30px);transform:translate(40px,-50%);width:370px;max-height:calc(100vh - 120px);
+        display:flex;flex-direction:column;background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.14);
+        opacity:0;pointer-events:none;transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+  #unit.show{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+  #unit header{padding:20px 22px 0}
+  #unit small{color:var(--muted);font-size:.75rem}
+  #unit h3{font-size:1.6rem;font-weight:500;line-height:1.2;margin:2px 0 4px}
+  #unit .sub{color:var(--muted);font-size:.9rem;margin-bottom:14px}
+  .tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:10px}
+  .tabs button{flex:1;border:0;background:transparent;padding:7px 4px;border-radius:7px;font:500 .82rem 'Space Grotesk',sans-serif;
+               color:var(--muted);cursor:pointer}
+  .tabs button[aria-selected="true"]{background:#fff;color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  #tabBody{padding:6px 22px;overflow:auto;flex:1;font-size:.88rem}
+  #tabBody .row{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+  #tabBody .row span{color:var(--muted)}
+  #tabBody .row b{font-weight:500;text-align:right}
+  #tabBody .grp{font:500 .7rem 'IBM Plex Mono',monospace;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin:12px 0 2px}
+  #tabBody .note{font-size:.75rem;color:var(--muted);margin:10px 0 4px}
+  #unit footer{display:flex;gap:8px;padding:14px 22px 20px;border:0}
+  #unit footer .btn{flex:1;text-align:center;padding:10px 12px;font-size:.9rem}
+
+  /* SECTIONS */
+  section.s{padding:110px 5vw;max-width:1100px;margin:0 auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);padding:22px;border-radius:14px}
+  .card .no{font-size:.75rem;color:var(--accent)}
+  .card h3{font-size:1.15rem;margin:8px 0 6px;font-weight:500}
+  .card p{color:var(--muted);font-size:.92rem}
+  .card .meta{display:flex;justify-content:space-between;margin-top:14px;font-size:.75rem;color:var(--muted);
+              border-top:1px dashed var(--line);padding-top:10px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start}
+  .stats{display:flex;gap:40px;margin-top:10px}
+  .stats b{display:block;font-size:2rem;font-weight:500}
+  .stats span{font-size:.8rem;color:var(--muted)}
+  ol.steps{list-style:none;counter-reset:s}
+  ol.steps li{counter-increment:s;padding:16px 0 16px 56px;border-bottom:1px solid var(--line);position:relative}
+  ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:16px;
+                      font-family:'IBM Plex Mono',monospace;color:var(--accent)}
+  ol.steps b{display:block;font-weight:500}
+  ol.steps span{color:var(--muted);font-size:.92rem}
+  footer.site{padding:30px 5vw;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line)}
+
+  @media (max-width:760px){
+    nav ul li:not(:last-child){display:none}
+    .hero-text{top:90px;transform:none}
+    #floors{right:10px;top:auto;bottom:70px;transform:none}
+    #unit{left:3vw;right:3vw;width:auto;top:auto;bottom:12px;max-height:58vh;transform:translateY(40px)}
+    #unit.show{transform:none}
+    .two{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">ANWAR<span>/</span>SANUSNY</div>
+  <ul>
+    <li><a href="#profil">Profil</a></li>
+    <li><a href="#layanan">Layanan</a></li>
+    <li><a href="#proyek">Proyek</a></li>
+    <li><a href="#proses">Proses</a></li>
+    <li><a class="pill" href="#kontak">Konsultasi</a></li>
+  </ul>
+</nav>
+
+<header id="hero">
+  <div class="stage" id="stage">
+  <canvas id="scene" aria-label="Model 3D rumah 2 lantai dengan kolam renang dan carport. Pilih lantai, kolam, atau carport untuk melihat rincian pengerjaannya."></canvas>
+  <canvas id="seq" aria-hidden="true"></canvas>
+  <div class="hero-text" id="heroText">
+    <div class="tag mono">Konsultan Pembangunan & Arsitektur</div>
+    <h1>Dibangun dari <em>pondasi</em><br>hingga atap.</h1>
+    <p class="lead">Rumah 2 lantai dengan kolam renang, dihitung sampai sak semen terakhir.</p>
+    <a class="btn" href="#proyek">Lihat Proyek</a>
+    <p class="cue mono">GULIR UNTUK MEMBANGUN ↓</p>
+  </div>
+  <div id="floors" role="group" aria-label="Pilih bagian rumah"></div>
+  <div id="labels" aria-hidden="true"></div>
+  <div class="hint mono" id="hint">Pilih lantai, kolam, atau carport untuk rincian</div>
+  <div id="tip"></div>
+  <div id="fade"></div>
+
+  <aside id="unit" aria-live="polite" aria-labelledby="uTitle">
+    <header>
+      <small class="mono">Rumah Keluarga Asri · Jakarta · Selesai 2025</small>
+      <h3 id="uTitle">Lantai 1</h3>
+      <div class="sub" id="uSub"></div>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="ukuran" aria-selected="true">Ukuran</button>
+        <button role="tab" data-tab="material" aria-selected="false">Material</button>
+        <button role="tab" data-tab="alat" aria-selected="false">Alat</button>
+        <button role="tab" data-tab="tahapan" aria-selected="false">Tahapan</button>
+      </div>
+    </header>
+    <div id="tabBody" role="tabpanel"></div>
+    <footer>
+      <button class="btn ghost" id="back" type="button">← Kembali</button>
+      <a class="btn" href="#kontak">Konsultasi</a>
+    </footer>
+  </aside>
+  <div class="phase" id="phase" aria-live="polite"><span class="mono" id="phNo"></span><b id="phTitle"></b><small id="phDesc"></small><i></i></div>
+  </div>
+</header>
+
+<main>
+  <section class="s" id="profil">
+    <div class="two">
+      <div>
+        <div class="tag mono">01 — Profil</div>
+        <h2>Anwar Sanusny</h2>
+        <p class="lead">Konsultan pembangunan berusia 43 tahun yang menguasai dua sisi proyek: teknik bangunan dan hitungan bisnisnya. Bangunan Anda kokoh secara struktur dan sehat secara anggaran.</p>
+        <div class="stats">
+          <div><b>120+</b><span>Proyek selesai</span></div>
+          <div><b>15</b><span>Tahun pengalaman</span></div>
+          <div><b>98%</b><span>Tepat waktu</span></div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card"><div class="no mono">S1</div><h3>Teknik Sipil</h3><p>Struktur, perencanaan, dan pelaksanaan konstruksi.</p></div>
+        <div class="card"><div class="no mono">S1</div><h3>Ekonomi Manajemen</h3><p>Pengelolaan biaya, anggaran, dan manajemen proyek.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="layanan">
+    <div class="tag mono">02 — Layanan</div>
+    <h2>Satu tim untuk desain sampai bangunan berdiri.</h2>
+    <div class="grid">
+      <div class="card"><div class="no mono">A.01</div><h3>Desain Arsitektur</h3><p>Konsep, denah, tampak, dan gambar kerja lengkap.</p></div>
+      <div class="card"><div class="no mono">A.02</div><h3>Visualisasi 3D & BIM</h3><p>Model 3D dan render agar Anda melihat hasilnya sebelum dibangun.</p></div>
+      <div class="card"><div class="no mono">K.01</div><h3>Estimasi Biaya (RAB)</h3><p>Hitungan biaya rinci supaya anggaran tidak bocor.</p></div>
+      <div class="card"><div class="no mono">K.02</div><h3>Manajemen Konstruksi</h3><p>Jadwal, kontraktor, dan pengadaan diatur dalam satu pintu.</p></div>
+      <div class="card"><div class="no mono">K.03</div><h3>Pengawasan Lapangan</h3><p>Pengecekan mutu dan laporan progres mingguan.</p></div>
+      <div class="card"><div class="no mono">K.04</div><h3>Perizinan (PBG/SLF)</h3><p>Bantuan dokumen perizinan bangunan sampai terbit.</p></div>
+    </div>
+  </section>
+
+  <section class="s" id="proyek">
+    <div class="tag mono">03 — Proyek Pilihan</div>
+    <h2>Bangunan yang sudah kami wujudkan.</h2>
+    <div class="grid">
+      <div class="card"><div class="no mono">2025 · Hunian</div><h3>Rumah Keluarga Asri</h3><p>Rumah 2 lantai, 6 kamar, kolam renang & carport 2 mobil. Lihat model 3D dan rincian pengerjaannya di atas.</p>
+        <div class="meta mono"><span>Jakarta</span><span>336 m² bangunan</span></div></div>
+      <div class="card"><div class="no mono">2024 · Hunian</div><h3>Rumah Teras Lembang</h3><p>Rumah tropis berundak mengikuti kontur bukit.</p>
+        <div class="meta mono"><span>Bandung</span><span>420 m²</span></div></div>
+      <div class="card"><div class="no mono">2023 · Publik</div><h3>Pasar Rakyat Sentosa</h3><p>Revitalisasi pasar dengan sirkulasi udara alami.</p>
+        <div class="meta mono"><span>Surabaya</span><span>6.200 m²</span></div></div>
+      <div class="card"><div class="no mono">2023 · Pendidikan</div><h3>Sekolah Cahaya Nusa</h3><p>Kampus 3 massa dengan taman di tengah.</p>
+        <div class="meta mono"><span>Yogyakarta</span><span>5.100 m²</span></div></div>
+    </div>
+  </section>
+
+  <section class="s" id="proses">
+    <div class="two">
+      <div>
+        <div class="tag mono">04 — Cara Kerja</div>
+        <h2>Empat tahap, tanpa kejutan.</h2>
+      </div>
+      <ol class="steps">
+        <li><b>Konsultasi & Survei</b><span>Kami dengar kebutuhan Anda dan cek lokasi.</span></li>
+        <li><b>Desain & RAB</b><span>Gambar, model 3D, dan biaya disetujui bersama.</span></li>
+        <li><b>Pembangunan</b><span>Kontraktor diawasi, progres dilaporkan rutin.</span></li>
+        <li><b>Serah Terima</b><span>Bangunan dicek ulang, lalu kunci diserahkan.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="s" id="kontak">
+    <div class="tag mono">05 — Kontak</div>
+    <h2>Punya rencana membangun?</h2>
+    <p class="lead">Ceritakan proyek Anda. Konsultasi pertama gratis.</p>
+    <a class="btn" href="mailto:halo@contoh.com">halo@contoh.com</a>
+    <p class="mono" style="margin-top:24px;color:var(--muted);font-size:.85rem">+62 812-0000-0000 · Jakarta, Indonesia</p>
+  </section>
+</main>
+
+<footer class="site mono">© 2026 Anwar Sanusny · Konsultan Pembangunan & Arsitektur</footer>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/* ================= RENDERER & SUASANA ================= */
+const canvas = document.getElementById('scene');
+const hero = document.getElementById('stage'), track = document.getElementById('hero');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+// HDRI foto langit asli (Poly Haven, CC0): pantulan kaca, cat mobil & air jadi nyata
+const HDR = 'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/';
+const env = { day: null, dusk: null };
+const hdr = new RGBELoader();
+hdr.load(HDR + 'kloofendal_48d_partly_cloudy_puresky_1k.hdr', t => { env.day = pmrem.fromEquirectangular(t).texture; t.dispose(); });
+hdr.load(HDR + 'venice_sunset_1k.hdr', t => { env.dusk = pmrem.fromEquirectangular(t).texture; t.dispose(); });
+// Langit: kubah gradasi, dari studio putih (saat dibangun) ke senja (rumah jadi)
+const STUDIO = new THREE.Color(0xf1f0ec).multiplyScalar(1.5);   // dikompensasi tone mapping agar tetap putih
+const DUSK_TOP = new THREE.Color(0x24324d), DUSK_BOT = new THREE.Color(0xe39a72), FOG_DUSK = new THREE.Color(0xb98f83);
+const sky = new THREE.Mesh(new THREE.SphereGeometry(450, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { top: { value: STUDIO.clone() }, bottom: { value: STUDIO.clone() } },
+  vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform vec3 top; uniform vec3 bottom; varying float h; void main(){ gl_FragColor = vec4(mix(bottom, top, smoothstep(-0.02, 0.4, h)), 1.0); }',
+}));
+scene.add(sky);
+scene.fog = new THREE.Fog(STUDIO.clone(), 140, 420);
+
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 500);
+const HOME = { pos: [27, 17, 30], target: [0, 3, -1] };
+camera.position.set(...HOME.pos);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(...HOME.target);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.enableZoom = false;   // roda mouse tetap untuk scroll halaman
+controls.enablePan = false;
+controls.maxPolarAngle = 1.42;
+controls.rotateSpeed = 0.6;
+
+const hemi = new THREE.HemisphereLight(0xffffff, 0xa9b597, 0.55);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.6);
+sun.position.set(28, 44, 24);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.radius = 3;
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.03;
+Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, far: 150 });
+scene.add(sun);
+
+/* ================= MATERIAL ================= */
+const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o });
+const glassLike = (color, opacity) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.03, transparent: true, opacity, depthWrite: false, envMapIntensity: 2.2, specularIntensity: 1 });
+const mat = {
+  white: M(0xf4f1eb, { roughness: 0.75 }), wood: M(0xa8744a, { roughness: 0.6 }), darkWood: M(0x6e4a30, { roughness: 0.6 }),
+  parquet: M(0xc49a6c, { roughness: 0.55 }), granite: M(0xe9e5dd, { roughness: 0.3 }), bathTile: M(0xd3d8da, { roughness: 0.3 }),
+  tile: M(0xddd6ca, { roughness: 0.4 }), outdoor: M(0xbdb5a7), stoneDark: M(0x6f6a64, { roughness: 0.9 }), stone: M(0xd8d1c3),
+  glass: glassLike(0x8fa6b0, 0.42), rail: glassLike(0xd5e4ea, 0.3), water: glassLike(0x2a8ea6, 0.8),
+  mirror: M(0xdfe8ec, { roughness: 0.05, metalness: 0.9 }), metal: M(0xb7b9bb, { roughness: 0.3, metalness: 0.7 }),
+  frame: M(0x2a2a2a, { roughness: 0.5 }), ceramic: M(0xffffff, { roughness: 0.2 }), black: M(0x262626, { roughness: 0.4 }),
+  linen: M(0xf5f2ec), headboard: M(0x8a7560), sofa: M(0xa79e90), sofa2: M(0x6b6f75), pillow: M(0xc9a27e),
+  rug: M(0xe4dccd), rug2: M(0xb9ad9a), pot: M(0x8b6e5a), shade: M(0xf3e6cc, { emissive: 0x403520 }),
+  green: M(0x4b6b2e, { roughness: 0.9 }), green2: M(0x3a5a26, { roughness: 0.9 }), green3: M(0x627d35, { roughness: 0.9 }), grass: M(0x6f8a45, { roughness: 0.95 }),
+  bark: M(0x5a4636, { roughness: 1 }),
+  road: M(0x5d6063, { roughness: 0.9 }), poolTile: M(0x4fa7bd, { roughness: 0.3 }), solar: M(0x1e2a3a, { roughness: 0.2, metalness: 0.6 }),
+  blue: M(0x7d9fc0), pink: M(0xe3a6b0), yellow: M(0xe9c46a), mint: M(0x8fb996), red: M(0xd9634c), beige: M(0xd8c3a5),
+  carWhite: new THREE.MeshPhysicalMaterial({ color: 0xeeeeee, roughness: 0.35, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 }),
+  carGray: new THREE.MeshPhysicalMaterial({ color: 0x2f3338, roughness: 0.35, metalness: 0.6, clearcoat: 1, clearcoatRoughness: 0.05 }),
+  rim: M(0xc8c8c8, { roughness: 0.25, metalness: 1 }),
+  tyre: M(0x1b1b1b), tank: M(0x2f6fa8), concrete: M(0xaaa59d, { roughness: 0.95 }), carGlass: glassLike(0x30404a, 0.75),
+};
+/* ===== TEKSTUR REALISTIS: dibuat dengan kode, ditempel menurut posisi dunia (triplanar) ===== */
+const hash = (i, j, p) => { i = ((i % p) + p) % p; j = ((j % p) + p) % p;
+  let h = Math.imul(i, 374761393) + Math.imul(j, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const vnoise = (u, v, p) => { const x = u * p, y = v * p, i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j;
+  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy), a = hash(i, j, p), b = hash(i + 1, j, p), c = hash(i, j + 1, p), d = hash(i + 1, j + 1, p);
+  return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy; };
+const fbm = (u, v, p, o = 4) => { let s = 0, a = 0.5, n = 0; for (let k = 0; k < o; k++) { s += a * vnoise(u, v, p << k); n += a; a *= 0.5; } return s / n; };
+function makeTex(fn, size = 256) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d'), img = g.createImageData(size, size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const v = Math.max(0, Math.min(1, fn(x / size, y / size, hash(x, y, size)))) * 255, i = (y * size + x) * 4;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  return t;
+}
+const frac = x => x - Math.floor(x);
+const TEX = {
+  plaster: makeTex((u, v, r) => 0.5 + (fbm(u, v, 8, 5) - 0.5) * 0.5 + (r - 0.5) * 0.08),
+  concrete: makeTex((u, v, r) => 0.5 + (fbm(u, v, 4, 5) - 0.5) * 0.8 + (r < 0.015 ? -0.25 : 0)),
+  wood: makeTex((u, v, r) => { const k = Math.floor(v * 4), seam = frac(v * 4) < 0.025 ? -0.3 : 0;
+    return 0.5 + (hash(k, 0, 4) - 0.5) * 0.25 + Math.sin(Math.PI * 2 * (u * 12 + fbm(u, v, 4, 3) * 3)) * 0.08 + (fbm(u * 1, v, 32, 2) - 0.5) * 0.15 + seam; }),
+  paving: makeTex((u, v, r) => { const gu = frac(u * 2), gv = frac(v * 2);
+    if (gu < 0.025 || gv < 0.025) return 0.3;
+    return 0.5 + (hash(Math.floor(u * 2), Math.floor(v * 2), 2) - 0.5) * 0.12 + (fbm(u, v, 8, 4) - 0.5) * 0.3 + (r - 0.5) * 0.06; }),
+  grass: makeTex((u, v, r) => 0.5 + (fbm(u, v, 8, 4) - 0.5) * 0.55 + (r - 0.5) * 0.35),
+  asphalt: makeTex((u, v, r) => 0.5 + (fbm(u, v, 8, 4) - 0.5) * 0.35 + (r - 0.5) * 0.45),
+  leaves: makeTex((u, v, r) => 0.5 + (fbm(u, v, 16, 3) - 0.5) * 1.6 + (r - 0.5) * 0.3),
+};
+function realify(m, tex, scale, amt, rough = 0.3) {
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { triTex: { value: tex }, triS: { value: scale }, triA: { value: amt }, triR: { value: rough } });
+    sh.vertexShader = 'varying vec3 vWP; varying vec3 vWN;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n  vWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.fragmentShader = 'uniform sampler2D triTex; uniform float triS, triA, triR; varying vec3 vWP; varying vec3 vWN;\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>
+  vec3 bw = pow(abs(normalize(vWN)), vec3(4.0)); bw /= (bw.x + bw.y + bw.z);
+  float tx = texture2D(triTex, vWP.zy * triS).r * bw.x + texture2D(triTex, vWP.xz * triS).r * bw.y + texture2D(triTex, vWP.xy * triS).r * bw.z;
+  diffuseColor.rgb *= mix(1.0, tx * 2.0, triA);`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = clamp(roughnessFactor + (0.5 - tx) * triR, 0.03, 1.0);');
+  };
+}
+// tekstur per bahan: [tekstur, skala (ulang per meter), kekuatan, variasi kilap]
+for (const [k, t, sc, a, r] of [
+  ['white', 'plaster', 0.35, 0.22, 0.2], ['concrete', 'concrete', 0.4, 0.6, 0.3], ['stoneDark', 'concrete', 0.5, 0.5, 0.3],
+  ['wood', 'wood', 0.5, 0.55, 0.3], ['darkWood', 'wood', 0.5, 0.55, 0.3], ['parquet', 'wood', 0.45, 0.45, 0.3], ['headboard', 'wood', 0.6, 0.4, 0.2],
+  ['granite', 'paving', 0.42, 0.25, 0.2], ['tile', 'paving', 0.83, 0.3, 0.2], ['bathTile', 'paving', 1.66, 0.3, 0.2],
+  ['outdoor', 'paving', 0.42, 0.4, 0.3], ['stone', 'paving', 0.42, 0.35, 0.3], ['poolTile', 'paving', 2.5, 0.3, 0.1],
+  ['grass', 'grass', 0.22, 0.6, 0.1], ['road', 'asphalt', 0.5, 0.35, 0],
+  ['green', 'leaves', 1.2, 0.7, 0.2], ['green2', 'leaves', 1.2, 0.7, 0.2], ['green3', 'leaves', 1.2, 0.7, 0.2], ['bark', 'concrete', 2, 0.8, 0],
+  ['linen', 'plaster', 3, 0.12, 0], ['sofa', 'plaster', 3, 0.2, 0], ['sofa2', 'plaster', 3, 0.2, 0], ['rug', 'grass', 2, 0.2, 0], ['rug2', 'grass', 2, 0.2, 0],
+]) realify(mat[k], TEX[t], sc, a, r);
+
+const studioFloor = new THREE.Mesh(new THREE.CircleGeometry(450, 64), M(0xf1f0ec, { roughness: 1 }));
+studioFloor.rotation.x = -Math.PI / 2; studioFloor.position.y = -0.02; studioFloor.receiveShadow = true;
+scene.add(studioFloor);
+// Struktur beton: 16 kolom 30×30 + balok 20×40 (lt 1) atau ring balok 15×20 (lt 2)
+function structure(colsG, beamsG, ring) {
+  const c = Builder(), bm = Builder();
+  for (const x of [-7, -2, 3, 7]) for (const z of [-6, -1.5, 1, 6]) c.box(mat.concrete, 0.32, WH, 0.32, x, WH / 2, z);
+  const y = ring ? WH - 0.1 : FH - 0.45, h = ring ? 0.2 : 0.4;
+  for (const z of [-6, -1.5, 1, 6]) bm.box(mat.concrete, 14.3, h, 0.22, 0, y, z);
+  for (const x of [-7, -2, 3, 7]) bm.box(mat.concrete, 0.22, h, 12.3, x, y, 0);
+  c.into(colsG); bm.into(beamsG);
+}
+
+/* ================= ALAT BANTU MODEL ================= */
+// Kumpulkan balok per material lalu gabung jadi satu mesh: ringan dan mulus
+// gumpalan daun: bola bergelombang (bukan bulat sempurna), normal halus
+function leafGeo(r, seed) {
+  let g = new THREE.IcosahedronGeometry(r, 2); g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = mergeVertices(g);
+  const pos = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i); const n = v.clone().normalize();
+    const k = 0.72 + 0.5 * vnoise(n.x * 0.5 + 0.5 + seed, n.y * 0.5 + 0.5 + n.z * 0.37, 6);
+    v.multiplyScalar(k); v.y *= 0.8; pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals(); return g;
+}
+function Builder() {
+  const parts = new Map();
+  const add = (m, geo, x, y, z, ry = 0, rz = 0, rx = 0) => {
+    if (rx) geo.rotateX(rx); if (rz) geo.rotateZ(rz); if (ry) geo.rotateY(ry);
+    geo.translate(x, y, z);
+    if (!parts.has(m)) parts.set(m, []);
+    parts.get(m).push(geo);
+  };
+  return {
+    box: (m, w, h, d, x, y, z, ry, rz, rx) => add(m, new THREE.BoxGeometry(w, h, d), x, y, z, ry, rz, rx),
+    ball: (m, r, x, y, z) => add(m, new THREE.SphereGeometry(r, 12, 10), x, y, z),
+    rbox: (m, w, h, d, x, y, z, ry, rad = 0.1) => add(m, mergeVertices(new RoundedBoxGeometry(w, h, d, 3, rad)), x, y, z, ry),
+    leaf: (m, r, x, y, z, seed = 0) => add(m, leafGeo(r, seed), x, y, z),
+    cyl: (m, r, h, x, y, z, r2 = r, rz = 0, ry = 0) => add(m, new THREE.CylinderGeometry(r2, r, h, 18), x, y, z, ry, rz),
+    into(group) {
+      for (const [m, geos] of parts) {
+        const mesh = new THREE.Mesh(mergeGeometries(geos), m);
+        mesh.castShadow = !m.transparent;
+        mesh.receiveShadow = true;
+        group.add(mesh);
+      }
+      return group;
+    },
+  };
+}
+// Penempatan lokal: perabot digambar menghadap +z lalu diputar/digeser
+const at = (b, x, z, ry = 0, y0 = 0) => {
+  const c = Math.cos(ry), s = Math.sin(ry);
+  const P = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c];
+  return {
+    P, ry,
+    box: (m, w, h, d, lx, y, lz, rx = 0) => { const [p, q] = P(lx, lz); b.box(m, w, h, d, p, y0 + y, q, ry, 0, rx); },
+    ball: (m, r, lx, y, lz) => { const [p, q] = P(lx, lz); b.ball(m, r, p, y0 + y, q); },
+    rbox: (m, w, h, d, lx, y, lz, rad) => { const [p, q] = P(lx, lz); b.rbox(m, w, h, d, p, y0 + y, q, ry, rad); },
+    cyl: (m, r, h, lx, y, lz, r2 = r, rz = 0) => { const [p, q] = P(lx, lz); b.cyl(m, r, h, p, y0 + y, q, r2, rz, ry); },
+  };
+};
+
+/* ================= PERABOT ================= */
+function bed(b, x, z, ry, w, l, blanket, y0 = 0) {
+  const t = at(b, x, z, ry, y0);
+  t.box(mat.wood, w + 0.1, 0.3, l + 0.05, 0, 0.15, 0);
+  t.box(mat.linen, w, 0.22, l - 0.05, 0, 0.41, 0.02);
+  t.box(blanket, w + 0.03, 0.07, l * 0.6, 0, 0.55, l * 0.2);
+  if (w > 1.3) { t.box(mat.linen, w / 2 - 0.15, 0.14, 0.4, -w / 4, 0.58, -l / 2 + 0.35); t.box(mat.linen, w / 2 - 0.15, 0.14, 0.4, w / 4, 0.58, -l / 2 + 0.35); }
+  else t.box(mat.linen, w - 0.3, 0.14, 0.4, 0, 0.58, -l / 2 + 0.35);
+  t.box(mat.headboard, w + 0.2, 1.0, 0.1, 0, 0.6, -l / 2 - 0.03);
+}
+function nightstand(b, x, z, ry = 0) {
+  const t = at(b, x, z, ry);
+  t.box(mat.wood, 0.45, 0.5, 0.4, 0, 0.25, 0);
+  t.cyl(mat.metal, 0.02, 0.22, 0, 0.61, 0);
+  t.cyl(mat.shade, 0.14, 0.2, 0, 0.8, 0, 0.09);
+}
+function wardrobe(b, x, z, ry, w) {
+  const t = at(b, x, z, ry);
+  t.box(mat.wood, w, 2.2, 0.6, 0, 1.1, 0);
+  t.box(mat.frame, 0.02, 2.1, 0.02, 0, 1.1, 0.31);
+  t.box(mat.metal, 0.03, 0.3, 0.04, -0.06, 1.1, 0.32); t.box(mat.metal, 0.03, 0.3, 0.04, 0.06, 1.1, 0.32);
+}
+function sofa(b, x, z, ry, w, fab = mat.sofa, chaise = false) {
+  const t = at(b, x, z, ry);
+  t.box(fab, w, 0.42, 0.9, 0, 0.21, 0);
+  t.box(fab, w, 0.45, 0.22, 0, 0.62, -0.34);
+  t.box(fab, 0.2, 0.62, 0.9, -w / 2 + 0.1, 0.31, 0); t.box(fab, 0.2, 0.62, 0.9, w / 2 - 0.1, 0.31, 0);
+  t.box(mat.pillow, 0.42, 0.38, 0.12, -w / 2 + 0.45, 0.62, -0.2); t.box(mat.linen, 0.42, 0.38, 0.12, w / 2 - 0.45, 0.62, -0.2);
+  if (chaise) t.box(fab, 0.9, 0.42, 1.0, w / 2 - 0.55, 0.21, 0.9);
+}
+function tvUnit(b, x, z, ry, w) {
+  const t = at(b, x, z, ry);
+  t.box(mat.wood, w, 0.45, 0.42, 0, 0.23, 0);
+  t.box(mat.black, 1.6, 0.92, 0.05, 0, 1.35, -0.16);
+}
+function coffee(b, x, z, ry, w, d) {
+  const t = at(b, x, z, ry);
+  t.box(mat.darkWood, w, 0.06, d, 0, 0.4, 0);
+  t.box(mat.black, w - 0.2, 0.37, d - 0.2, 0, 0.18, 0);
+}
+const rug = (b, x, z, w, d, m = mat.rug) => b.box(m, w, 0.015, d, x, 0.03, z);
+function chair(b, x, z, ry, m = mat.wood) {
+  const t = at(b, x, z, ry);
+  t.box(m, 0.45, 0.05, 0.45, 0, 0.46, 0);
+  t.box(m, 0.45, 0.5, 0.05, 0, 0.72, -0.2);
+  for (const [a, c] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) t.box(mat.frame, 0.04, 0.44, 0.04, a, 0.22, c);
+}
+function diningSet(b, x, z, ry = 0) {
+  const t = at(b, x, z, ry);
+  t.box(mat.darkWood, 2.0, 0.05, 0.95, 0, 0.75, 0);
+  t.box(mat.darkWood, 0.08, 0.72, 0.7, -0.8, 0.36, 0); t.box(mat.darkWood, 0.08, 0.72, 0.7, 0.8, 0.36, 0);
+  for (const lx of [-0.65, 0, 0.65]) {
+    chair(b, ...t.P(lx, -0.72), ry);
+    chair(b, ...t.P(lx, 0.72), ry + Math.PI);
+  }
+  for (const lx of [-0.5, 0.5]) { t.cyl(mat.frame, 0.008, 1.0, lx, 2.55, 0); t.cyl(mat.shade, 0.22, 0.25, lx, 1.95, 0, 0.06); }
+}
+function plant(b, x, z, s = 1) {
+  b.cyl(mat.pot, 0.2 * s, 0.45 * s, x, 0.22 * s, z, 0.24 * s);
+  b.leaf(mat.green, 0.36 * s, x, 0.72 * s, z, x);
+  b.leaf(mat.green2, 0.26 * s, x + 0.15 * s, 0.98 * s, z - 0.08 * s, z);
+}
+function toilet(b, x, z, ry) {
+  const t = at(b, x, z, ry);
+  t.box(mat.ceramic, 0.38, 0.4, 0.5, 0, 0.2, 0.05);
+  t.box(mat.ceramic, 0.4, 0.05, 0.45, 0, 0.43, 0.07);
+  t.box(mat.ceramic, 0.38, 0.38, 0.16, 0, 0.6, -0.2);
+}
+function vanity(b, x, z, ry, w) {
+  const t = at(b, x, z, ry);
+  t.box(mat.wood, w, 0.78, 0.5, 0, 0.39, 0);
+  t.box(mat.ceramic, w, 0.05, 0.52, 0, 0.8, 0);
+  const n = w > 1.2 ? 2 : 1;
+  for (let k = 0; k < n; k++) t.cyl(mat.ceramic, 0.17, 0.1, n === 2 ? (k ? 0.35 : -0.35) : 0, 0.88, 0.02);
+  t.box(mat.mirror, w * 0.9, 0.8, 0.02, 0, 1.55, -0.24);
+}
+function shower(b, x, z, ry, w, d) {
+  const t = at(b, x, z, ry);
+  t.box(mat.bathTile, w, 0.05, d, 0, 0.04, 0);
+  t.box(mat.rail, w, 2.0, 0.02, 0, 1.05, d / 2);
+  t.cyl(mat.metal, 0.12, 0.03, 0, 2.05, -d / 2 + 0.2);
+}
+function tub(b, x, z, ry, w, l) {
+  const t = at(b, x, z, ry);
+  t.box(mat.ceramic, w, 0.55, l, 0, 0.28, 0);
+  t.box(mat.water, w - 0.16, 0.02, l - 0.16, 0, 0.53, 0);
+}
+function counter(b, x, z, ry, w, upper = true) {
+  const t = at(b, x, z, ry);
+  t.box(mat.white, w, 0.86, 0.6, 0, 0.43, 0);
+  t.box(mat.black, w, 0.04, 0.62, 0, 0.88, 0);
+  if (upper) t.box(mat.wood, w, 0.7, 0.35, 0, 1.9, -0.12);
+}
+function island(b, x, z, ry, w) {
+  const t = at(b, x, z, ry);
+  t.box(mat.wood, w, 0.86, 0.9, 0, 0.43, 0);
+  t.box(mat.ceramic, w + 0.1, 0.05, 1.0, 0, 0.885, 0);
+  for (const lx of [-w / 3, 0, w / 3]) { t.cyl(mat.frame, 0.03, 0.68, lx, 0.34, 0.8); t.cyl(mat.darkWood, 0.18, 0.05, lx, 0.7, 0.8); }
+}
+function desk(b, x, z, ry, w, chairM) {
+  const t = at(b, x, z, ry);
+  t.box(mat.wood, w, 0.04, 0.6, 0, 0.74, 0);
+  t.box(mat.white, 0.04, 0.72, 0.6, -w / 2 + 0.02, 0.36, 0); t.box(mat.white, 0.04, 0.72, 0.6, w / 2 - 0.02, 0.36, 0);
+  t.box(mat.black, 0.34, 0.02, 0.24, 0.1, 0.77, -0.05);
+  t.cyl(mat.shade, 0.1, 0.15, -w / 2 + 0.2, 0.9, -0.15, 0.05);
+  chair(b, ...t.P(0, 0.5), ry + Math.PI, chairM);
+}
+function bookshelf(b, x, z, ry, w, h = 1.8) {
+  const t = at(b, x, z, ry);
+  t.box(mat.white, w, h, 0.35, 0, h / 2, 0);
+  const cols = [mat.blue, mat.red, mat.yellow, mat.mint, mat.pink, mat.darkWood];
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++)
+    t.box(cols[(r * 2 + k) % 6], w / 7, 0.26, 0.25, -w / 2 + w / 7 * (k + 0.8), 0.22 + r * (h / 4.2), 0.06);
+}
+function toys(b, x, z) {
+  const cols = [mat.red, mat.yellow, mat.blue, mat.mint, mat.pink];
+  cols.forEach((m, k) => b.box(m, 0.22, 0.22, 0.22, x + (k % 3) * 0.35 - 0.35, 0.13 + (k > 2 ? 0.22 : 0), z + (k > 2 ? 0.1 : 0)));
+  b.ball(mat.red, 0.16, x + 0.6, 0.18, z + 0.5);
+}
+function playmat(b, x, z, w, d) {
+  const cols = [mat.yellow, mat.mint, mat.pink, mat.blue];
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++)
+    b.box(cols[i * 2 + j], w / 2 - 0.02, 0.03, d / 2 - 0.02, x - w / 4 + i * w / 2, 0.03, z - d / 4 + j * d / 2);
+}
+const beanbag = (b, x, z, m) => b.ball(m, 0.42, x, 0.32, z);
+function lounger(b, x, z, ry) {
+  const t = at(b, x, z, ry);
+  t.box(mat.white, 0.7, 0.28, 1.5, 0, 0.14, 0.2);
+  t.box(mat.linen, 0.66, 0.06, 1.45, 0, 0.31, 0.2);
+  t.box(mat.linen, 0.66, 0.8, 0.08, 0, 0.55, -0.62, -0.6);
+}
+function umbrella(b, x, z) {
+  b.cyl(mat.stoneDark, 0.3, 0.1, x, 0.05, z);
+  b.cyl(mat.metal, 0.03, 2.5, x, 1.25, z);
+  b.cyl(mat.linen, 1.5, 0.45, x, 2.35, z, 0.05);
+}
+function car(b, x, z, ry, paint) {
+  const t = at(b, x, z, ry);
+  t.rbox(paint, 1.84, 0.6, 4.6, 0, 0.66, 0, 0.2);                 // bodi
+  t.rbox(mat.black, 1.86, 0.2, 4.62, 0, 0.42, 0, 0.08);           // bumper & sill bawah
+  t.rbox(mat.carGlass, 1.64, 0.56, 2.5, 0, 1.18, -0.2, 0.22);     // kabin kaca
+  t.rbox(paint, 1.6, 0.07, 2.0, 0, 1.47, -0.3, 0.03);             // atap
+  t.rbox(paint, 0.06, 0.42, 0.08, -0.8, 1.16, 0.45, 0.02); t.rbox(paint, 0.06, 0.42, 0.08, 0.8, 1.16, 0.45, 0.02);   // pilar
+  t.rbox(mat.ceramic, 0.45, 0.1, 0.06, -0.62, 0.8, 2.29, 0.03); t.rbox(mat.ceramic, 0.45, 0.1, 0.06, 0.62, 0.8, 2.29, 0.03);
+  t.rbox(mat.red, 0.5, 0.1, 0.06, -0.6, 0.82, -2.29, 0.03); t.rbox(mat.red, 0.5, 0.1, 0.06, 0.6, 0.82, -2.29, 0.03);
+  t.box(mat.black, 1.0, 0.18, 0.04, 0, 0.62, 2.3);                // gril
+  for (const [a, c] of [[-0.84, 1.42], [0.84, 1.42], [-0.84, -1.42], [0.84, -1.42]]) {
+    t.cyl(mat.tyre, 0.35, 0.26, a, 0.35, c, 0.35, Math.PI / 2);
+    t.cyl(mat.rim, 0.22, 0.27, a, 0.35, c, 0.22, Math.PI / 2);
+  }
+}
+function tree(b, x, z, s = 1) {
+  const seed = hash(Math.round(x * 10), Math.round(z * 10), 9973), rnd = k => hash(Math.round(seed * 1e6), k, 9973);
+  b.cyl(mat.bark, 0.16 * s, 2.6 * s, x, 1.3 * s, z, 0.11 * s);
+  for (let i = 0; i < 4; i++) {                                    // cabang
+    const a = i * 1.6 + seed * 6, L = 1.3 * s;
+    b.cyl(mat.bark, 0.08 * s, L, x + Math.cos(a) * 0.35 * s, 2.7 * s, z - Math.sin(a) * 0.35 * s, 0.04 * s, -0.75, a);
+  }
+  const leafMats = [mat.green, mat.green2, mat.green3];
+  for (let i = 0; i < 16; i++) {                                   // tajuk daun
+    const a = rnd(i) * Math.PI * 2, rr = Math.sqrt(rnd(i + 50)) * 1.5 * s, h = (2.9 + rnd(i + 99) * 1.9) * s;
+    const sz = (0.55 + rnd(i + 150) * 0.45) * s * (1.15 - (h / s - 2.9) / 4);
+    b.leaf(leafMats[i % 3], sz, x + Math.cos(a) * rr, h, z + Math.sin(a) * rr, rnd(i + 200) * 10);
+  }
+}
+function gardenLamp(b, x, z) {
+  b.cyl(mat.frame, 0.04, 0.7, x, 0.35, z);
+  b.cyl(mat.shade, 0.09, 0.14, x, 0.75, z);
+}
+
+/* ================= DINDING (dengan jendela & pintu) ================= */
+const H0 = 0.3, FH = 3.3, WH = FH - 0.25;   // peil +30 cm, tinggi lantai 3,3 m
+// ops: [tengah, lebar, jenis] jenis: w = jendela, g = kaca penuh/pintu geser, d = pintu kayu luar, o = kusen pintu dalam
+function wall(b, st, face, axis, fixed, a1, a2, ops = [], t = 0.12) {
+  const seg = (s, e, y0, y1, m, tt = t) => {
+    const L = e - s, h = y1 - y0;
+    if (L < 0.01 || h < 0.01) return;
+    const c = (s + e) / 2;
+    axis === 'x' ? b.box(m, L, h, tt, c, y0 + h / 2, fixed) : b.box(m, tt, h, L, fixed, y0 + h / 2, c);
+  };
+  st.wallLen += a2 - a1;
+  let cur = a1;
+  for (const [c, w, k] of [...ops].sort((p, q) => p[0] - q[0])) {
+    const s = c - w / 2, e = c + w / 2;
+    const y0 = k === 'w' ? 0.9 : k === 'g' ? 0.05 : 0, y1 = k === 'g' ? 2.6 : 2.2;
+    seg(cur, s, 0, WH, face);
+    seg(s, e, y1, WH, face);
+    if (k === 'w') seg(s, e, 0, y0, face);
+    st.open += (y1 - y0) * w;
+    if (k === 'w' || k === 'g') {
+      const ft = t + 0.02;
+      seg(s, e, y0, y1, mat.glass, 0.03);
+      seg(s, e, y1 - 0.05, y1, mat.frame, ft); seg(s, e, y0, y0 + 0.05, mat.frame, ft);
+      seg(s, s + 0.05, y0, y1, mat.frame, ft); seg(e - 0.05, e, y0, y1, mat.frame, ft);
+      if (w > 1.5) seg(c - 0.025, c + 0.025, y0, y1, mat.frame, ft);
+      st.glass += (y1 - y0) * w; st.win++;
+    }
+    if (k === 'd') { seg(s + 0.02, e - 0.02, 0, 2.18, mat.darkWood, 0.07); st.doors++; }
+    if (k === 'o') {
+      seg(s, s + 0.05, 0, 2.2, mat.wood, t + 0.03); seg(e - 0.05, e, 0, 2.2, mat.wood, t + 0.03); seg(s, e, 2.15, 2.2, mat.wood, t + 0.03);
+      st.doors++;
+    }
+    cur = e;
+  }
+  seg(cur, a2, 0, WH, face);
+}
+const finishMat = { parket: mat.parquet, granit: mat.granite, km: mat.bathTile, keramik: mat.tile, outdoor: mat.outdoor };
+function floors(b, rooms) {
+  for (const [, x1, z1, x2, z2, f] of rooms) b.box(finishMat[f], x2 - x1, 0.02, z2 - z1, (x1 + x2) / 2, 0.01, (z1 + z2) / 2);
+}
+
+/* ================= LANTAI 1 ================= */
+const world = new THREE.Group();
+scene.add(world);
+const face1 = M(0xf3f0ea, { roughness: 0.8 }), face2 = M(0xf3f0ea, { roughness: 0.8 });
+const st1 = { wallLen: 0, open: 0, glass: 0, win: 0, doors: 0 }, st2 = { ...st1 };
+
+const rooms1 = [
+  ['Kamar Utama', -7, 1, -2, 6, 'parket'], ['KM Utama', -7, -1.5, -4.5, 1, 'km'], ['KM Tamu', -4.5, -1.5, -2, 1, 'km'],
+  ['Kamar Tamu', -7, -6, -2, -1.5, 'parket'], ['Ruang Keluarga', -2, 0.5, 3, 6, 'granit'], ['Ruang Makan', -2, -6, 3, 0.5, 'granit'],
+  ['Dapur', 3, -6, 7, -2, 'granit'], ['Tangga', 3, -2, 7, 0.8, 'granit'], ['Kamar ART', 4.5, 0.8, 7, 3.5, 'keramik'],
+  ['', 3, 0.8, 4.5, 3.5, 'granit'], ['Foyer', 3, 3.5, 7, 6, 'granit'],
+];
+const floor1 = new THREE.Group(); floor1.position.y = H0; floor1.userData.zone = 0;
+const walls1 = new THREE.Group(); floor1.add(walls1);
+const furn1 = new THREE.Group(), stairs1 = new THREE.Group(), cols1 = new THREE.Group(), beams1 = new THREE.Group();
+floor1.add(furn1, stairs1, cols1, beams1);
+{
+  const wb = Builder(), ib = Builder(), sb = Builder(), tb = Builder();
+  const W = (...a) => wall(wb, st1, face1, ...a);
+  W('x', 6, -7, 7, [[-4.5, 2.4, 'w'], [0.5, 3.6, 'g'], [5, 1.2, 'd']], 0.2);
+  W('x', -6, -7, 7, [[-4.5, 2, 'w'], [0.5, 4.4, 'g'], [5, 2, 'w']], 0.2);
+  W('z', -7, -6, 6, [[-3.75, 1.6, 'w'], [-0.25, 0.8, 'w'], [3.5, 1.6, 'w']], 0.2);
+  W('z', 7, -6, 6, [[-4, 1.6, 'w'], [-1.3, 1.2, 'w'], [2.15, 1, 'w']], 0.2);
+  W('x', 1, -7, -2, [[-5.75, 0.8, 'o']]);
+  W('z', -4.5, -1.5, 1);
+  W('x', -1.5, -7, -2);
+  W('z', -2, -6, -1.5, [[-2.3, 0.9, 'o']]);
+  W('z', -2, -1.5, 1, [[-0.25, 0.8, 'o']]);
+  W('z', -2, 1, 6, [[1.8, 0.9, 'o']]);
+  W('x', -2, 3, 7);
+  W('x', 0.8, 4.5, 7);
+  W('z', 4.5, 0.8, 3.5, [[1.5, 0.8, 'o']]);
+  W('x', 3.5, 4.5, 7);
+  W('z', 3, 0.8, 6, [[4.6, 1.4, 'o']]);
+  // fasad: batu alam di kamar utama
+  wb.box(mat.stoneDark, 1.3, WH, 0.06, -6.35, WH / 2, 6.13); wb.box(mat.stoneDark, 1.3, WH, 0.06, -2.65, WH / 2, 6.13);
+  wb.into(walls1);
+
+  sb.box(mat.stone, 14.4, H0, 12.4, 0, -H0 / 2, 0);                 // plinth
+  sb.box(mat.stone, 3, H0 / 2, 1.2, 5, -H0 * 0.75, 6.8);            // anak tangga teras
+  floors(ib, rooms1);
+  // Kamar Utama
+  bed(ib, -5.9, 3.8, Math.PI / 2, 1.8, 2.0, mat.beige);
+  nightstand(ib, -6.7, 2.55); nightstand(ib, -6.7, 5.05);
+  rug(ib, -5.4, 3.8, 2.6, 2.6, mat.rug2);
+  wardrobe(ib, -3.95, 1.4, 0, 1.8);
+  tvUnit(ib, -2.3, 4.2, -Math.PI / 2, 1.6);
+  chair(ib, -2.9, 5.4, Math.PI * 0.75, mat.sofa);
+  plant(ib, -2.5, 5.6, 0.8);
+  // KM Utama & KM Tamu
+  shower(ib, -6.35, -0.9, 0, 1.2, 1.1); toilet(ib, -4.9, -1.1, -Math.PI / 2); vanity(ib, -5.3, 0.68, Math.PI, 1.2);
+  shower(ib, -3.9, -0.95, 0, 1.0, 1.0); toilet(ib, -2.4, -1.1, -Math.PI / 2); vanity(ib, -3.2, 0.7, Math.PI, 0.8);
+  // Kamar Tamu
+  bed(ib, -4.8, -2.65, Math.PI, 1.6, 2.0, mat.blue);
+  nightstand(ib, -5.95, -1.85); nightstand(ib, -3.65, -1.85);
+  wardrobe(ib, -6.65, -5.2, Math.PI / 2, 1.4);
+  desk(ib, -2.9, -5.6, 0, 1.1, mat.wood);
+  // Ruang Keluarga
+  rug(ib, 0.2, 3.8, 3.2, 2.6);
+  tvUnit(ib, -1.75, 4.0, Math.PI / 2, 2.2);
+  sofa(ib, 1.95, 4.0, -Math.PI / 2, 2.8, mat.sofa, true);
+  coffee(ib, 0.3, 4.0, 0, 1.2, 0.7);
+  chair(ib, 0.2, 1.6, 0, mat.sofa);
+  plant(ib, 2.6, 5.6); plant(ib, -1.6, 0.9, 0.9);
+  // Ruang Makan & Dapur
+  diningSet(ib, 0.3, -3.2);
+  ib.box(mat.darkWood, 0.45, 0.8, 1.6, -1.75, 0.4, -4.8);
+  plant(ib, 2.6, -5.5);
+  counter(ib, 5.15, -5.65, 0, 3.7);
+  counter(ib, 6.65, -3.85, -Math.PI / 2, 2.0);
+  ib.box(mat.black, 0.6, 0.02, 0.5, 4.2, 0.91, -5.65); ib.box(mat.metal, 0.7, 0.03, 0.45, 5.8, 0.905, -5.65);
+  ib.box(mat.metal, 0.8, 1.9, 0.7, 6.55, 0.95, -2.45);
+  island(ib, 4.7, -3.7, 0, 2.0);
+  // Tangga 14 anak tangga (naik ke arah -x)
+  const rise = FH / 14, run = 4 / 14;
+  for (let k = 0; k < 14; k++) tb.box(mat.wood, run, (k + 1) * rise, 1.2, 7 - run * (k + 0.5), (k + 1) * rise / 2, -1.3);
+  const ang = Math.atan2(FH, 4), len = Math.hypot(4, FH);
+  tb.box(mat.rail, len, 0.9, 0.03, 5, FH / 2 + 0.5, -0.67, 0, -ang);
+  tb.box(mat.wood, len, 0.05, 0.06, 5, FH / 2 + 0.97, -0.67, 0, -ang);
+  // Kamar ART & Foyer
+  bed(ib, 6.0, 1.45, -Math.PI / 2, 0.9, 2.0, mat.mint);
+  wardrobe(ib, 5.5, 3.15, Math.PI, 1.0);
+  ib.box(mat.wood, 0.4, 0.9, 1.6, 6.75, 0.45, 4.7);
+  plant(ib, 3.5, 5.5, 0.9);
+  sb.into(floor1); ib.into(furn1); tb.into(stairs1);
+  structure(cols1, beams1, false);
+}
+
+/* ================= LANTAI 2 ================= */
+const rooms2 = [
+  ['Kamar Anak 1', -7, 1, -2.5, 6, 'parket'], ['KM Anak', -7, -1, -2.5, 1, 'km'], ['Kamar Anak 2', -7, -6, -2.5, -1, 'parket'],
+  ['Ruang Keluarga & Bermain', -2.5, -6, 3, 6, 'parket'], ['Area Belajar', 3, -6, 7, -1.9, 'parket'], ['', 3, -0.7, 7, 0.8, 'parket'],
+  ['Kamar Anak 3', 3, 0.8, 7, 6, 'parket'], ['Balkon Depan', -2.5, 6, 3, 8, 'outdoor'], ['Balkon Kolam', -3, -8.5, 3, -6, 'outdoor'],
+];
+const slab2 = [[-7, -6, 3, 6], [3, -6, 7, -1.9], [3, -0.7, 7, 6], [-2.5, 6, 3, 8], [-3, -8.5, 3, -6]];   // berlubang di atas tangga
+const floor2 = new THREE.Group(); floor2.position.y = H0 + FH; floor2.userData.zone = 1;
+const walls2 = new THREE.Group(); floor2.add(walls2);
+const furn2 = new THREE.Group(), slab2G = new THREE.Group(), cols2 = new THREE.Group(), beams2 = new THREE.Group();
+floor2.add(furn2, slab2G, cols2, beams2);
+{
+  const wb = Builder(), ib = Builder(), sb = Builder();
+  const W = (...a) => wall(wb, st2, face2, ...a);
+  W('x', 6, -7, 7, [[-4.75, 2, 'w'], [0.25, 4, 'g'], [5, 2, 'w']], 0.2);
+  W('x', -6, -7, 7, [[-4.75, 2, 'w'], [0, 4.4, 'g'], [5, 2.4, 'w']], 0.2);
+  W('z', -7, -6, 6, [[-3.5, 1.4, 'w'], [0, 0.6, 'w'], [3.5, 1.4, 'w']], 0.2);
+  W('z', 7, -6, 6, [[-4, 1.6, 'w'], [3.4, 1.4, 'w']], 0.2);
+  W('x', 1, -7, -2.5); W('x', -1, -7, -2.5);
+  W('z', -2.5, 1, 6, [[1.6, 0.9, 'o']]); W('z', -2.5, -1, 1, [[0, 0.8, 'o']]); W('z', -2.5, -6, -1, [[-1.6, 0.9, 'o']]);
+  W('x', 0.8, 3, 7, [[3.8, 0.9, 'o']]); W('z', 3, 0.8, 6);
+  for (let x = -6.92; x < -2.55; x += 0.2) wb.box(mat.wood, 0.06, WH, 0.12, x, WH / 2, 6.2);   // kisi kayu fasad
+  // railing kaca: void tangga, balkon depan, balkon kolam
+  const rail = (w, d, x, z) => { wb.box(mat.rail, w, 1.0, d, x, 0.5, z); wb.box(mat.frame, Math.max(w, 0.05), 0.04, Math.max(d, 0.05), x, 1.0, z); };
+  rail(4, 0.03, 5, -0.7); rail(4, 0.03, 5, -1.9);
+  rail(5.5, 0.03, 0.25, 7.95); rail(0.03, 2, -2.47, 7); rail(0.03, 2, 2.97, 7);
+  rail(6, 0.03, 0, -8.45); rail(0.03, 2.5, -2.97, -7.25); rail(0.03, 2.5, 2.97, -7.25);
+  wb.into(walls2);
+
+  for (const [x1, z1, x2, z2] of slab2) sb.box(face2, x2 - x1, 0.25, z2 - z1, (x1 + x2) / 2, -0.125, (z1 + z2) / 2);
+  floors(ib, rooms2);
+  // Kamar Anak 1
+  bed(ib, -6.0, 4.6, Math.PI / 2, 1.0, 2.0, mat.blue);
+  desk(ib, -4.75, 5.6, Math.PI, 1.2, mat.blue);
+  wardrobe(ib, -2.85, 3.8, -Math.PI / 2, 1.6);
+  b2(ib, -4.6, 2.6);
+  // KM Anak
+  tub(ib, -6.5, 0, 0, 0.75, 1.6); toilet(ib, -5.3, -0.6, 0); vanity(ib, -3.8, 0.7, Math.PI, 1.4);
+  // Kamar Anak 2 (ranjang susun)
+  bed(ib, -5.4, -1.55, Math.PI / 2, 0.95, 2.0, mat.mint);
+  bed(ib, -5.4, -1.55, Math.PI / 2, 0.95, 2.0, mat.yellow, 1.3);
+  for (const [a, c] of [[-6.4, -1.05], [-6.4, -2.05], [-4.4, -1.05], [-4.4, -2.05]]) ib.box(mat.wood, 0.08, 2.2, 0.08, a, 1.1, c);
+  desk(ib, -4.75, -5.6, 0, 1.2, mat.yellow);
+  wardrobe(ib, -2.85, -3.6, -Math.PI / 2, 1.6);
+  beanbag(ib, -6.2, -3.8, mat.yellow);
+  // Kamar Anak 3
+  bed(ib, 6.0, 4.4, -Math.PI / 2, 1.0, 2.0, mat.pink);
+  desk(ib, 4.4, 5.6, Math.PI, 1.2, mat.pink);
+  wardrobe(ib, 3.35, 2.6, Math.PI / 2, 1.6);
+  rug(ib, 5.2, 2.6, 1.6, 1.6, mat.pink); beanbag(ib, 6.3, 1.6, mat.pink);
+  // Ruang keluarga & bermain + area belajar
+  tvUnit(ib, -2.25, 4.0, Math.PI / 2, 1.8);
+  sofa(ib, 1.6, 4.0, -Math.PI / 2, 2.6, mat.sofa2);
+  rug(ib, -0.3, 4.0, 2.6, 2.4);
+  playmat(ib, 0.2, -0.6, 3, 2.6); toys(ib, 0.0, -0.9);
+  beanbag(ib, 1.8, 0.3, mat.blue); beanbag(ib, -1.6, -1.2, mat.red);
+  ib.box(mat.white, 1.2, 0.05, 0.8, 0.3, 0.5, -3.8); ib.box(mat.white, 0.9, 0.47, 0.5, 0.3, 0.24, -3.8);   // meja anak
+  for (const [a, c] of [[-0.4, -3.8], [1.0, -3.8]]) ib.box(mat.yellow, 0.32, 0.3, 0.32, a, 0.15, c);
+  bookshelf(ib, -2.3, -4.8, Math.PI / 2, 1.6, 1.4);
+  desk(ib, 4.2, -5.6, 0, 1.3, mat.blue); desk(ib, 5.8, -5.6, 0, 1.3, mat.pink);
+  bookshelf(ib, 6.75, -3.5, -Math.PI / 2, 2.0);
+  plant(ib, 2.6, 5.6); plant(ib, -2.1, -5.6, 0.8);
+  // Balkon depan (santai) & balkon kolam
+  lounger(ib, -1.4, 7.0, 0); lounger(ib, 1.9, 7.0, 0);
+  ib.cyl(mat.darkWood, 0.3, 0.45, 0.25, 0.23, 7.0);
+  plant(ib, -2.1, 7.6, 0.8); plant(ib, 2.6, 7.6, 0.8);
+  ib.cyl(mat.darkWood, 0.4, 0.04, 0, 0.74, -7.3); ib.cyl(mat.frame, 0.04, 0.72, 0, 0.36, -7.3);
+  chair(ib, -0.7, -7.3, Math.PI / 2, mat.darkWood); chair(ib, 0.7, -7.3, -Math.PI / 2, mat.darkWood);
+  ib.box(mat.white, 1.8, 0.4, 0.8, -1.8, 0.2, -7.9); ib.box(mat.linen, 1.75, 0.12, 0.75, -1.8, 0.46, -7.9);
+  plant(ib, 2.4, -8.0, 0.8);
+  sb.into(slab2G); ib.into(furn2);
+  structure(cols2, beams2, true);
+}
+function b2(b, x, z) { b.cyl(mat.rug, 0.9, 0.015, x, 0.03, z); beanbag(b, x + 0.4, z + 0.3, mat.blue); toys(b, x - 0.3, z - 0.3); }
+
+/* ================= ATAP ================= */
+const roof = new THREE.Group(); roof.position.y = H0 + 2 * FH; roof.userData.zone = 1;
+{
+  const b = Builder();
+  b.box(face2, 15.6, 0.4, 13.6, 0, -0.05, 0);
+  b.box(mat.wood, 15.5, 0.02, 13.5, 0, -0.26, 0);
+  b.box(face2, 6.1, 0.3, 1.4, 0.25, 0, 7.5); b.box(mat.wood, 6.0, 0.02, 1.35, 0.25, -0.16, 7.5);   // kanopi balkon depan
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) b.box(mat.solar, 1.0, 0.05, 1.65, -4 + i * 1.1, 0.45, -3.5 + j * 1.8, 0, 0, -0.2);
+  b.cyl(mat.tank, 0.6, 1.2, 5.5, 0.75, -4.5);
+  b.into(roof);
+}
+world.add(floor1, floor2, roof);
+
+/* ================= KOLAM RENANG ================= */
+const PX1 = -5, PX2 = 5, PZ1 = -14.5, PZ2 = -10;
+const coping = M(0xe6e0d4), deck = M(0xb98a5e, { roughness: 0.6 });
+const pool = new THREE.Group(); pool.userData.zone = 2;
+{
+  const b = Builder(), D = 1.4;
+  b.box(mat.poolTile, PX2 - PX1, 0.1, PZ2 - PZ1, 0, -D - 0.05, (PZ1 + PZ2) / 2);
+  b.box(mat.poolTile, PX2 - PX1, D, 0.1, 0, -D / 2, PZ1); b.box(mat.poolTile, PX2 - PX1, D, 0.1, 0, -D / 2, PZ2);
+  b.box(mat.poolTile, 0.1, D, PZ2 - PZ1, PX1, -D / 2, (PZ1 + PZ2) / 2); b.box(mat.poolTile, 0.1, D, PZ2 - PZ1, PX2, -D / 2, (PZ1 + PZ2) / 2);
+  b.box(mat.water, PX2 - PX1, 0.02, PZ2 - PZ1, 0, -0.12, (PZ1 + PZ2) / 2);
+  const c = 0.4;   // coping batu alam
+  b.box(coping, PX2 - PX1 + 2 * c, 0.08, c, 0, 0.14, PZ1 - c / 2); b.box(coping, PX2 - PX1 + 2 * c, 0.08, c, 0, 0.14, PZ2 + c / 2);
+  b.box(coping, c, 0.08, PZ2 - PZ1, PX1 - c / 2, 0.14, (PZ1 + PZ2) / 2); b.box(coping, c, 0.08, PZ2 - PZ1, PX2 + c / 2, 0.14, (PZ1 + PZ2) / 2);
+  // dek kayu di sekeliling kolam
+  [[-9, -9.6, 9, -8.5], [-9, -17, 9, -14.9], [-9, -14.9, -5.4, -9.6], [5.4, -14.9, 9, -9.6]].forEach(([x1, z1, x2, z2]) =>
+    b.box(deck, x2 - x1, 0.12, z2 - z1, (x1 + x2) / 2, 0.06, (z1 + z2) / 2));
+  b.box(mat.stone, 14.4, H0, 2.5, 0, H0 / 2, -7.35);   // teras belakang di bawah balkon
+  lounger(b, -3, -16, 0); lounger(b, -1.4, -16, 0); lounger(b, 0.2, -16, 0);
+  umbrella(b, 2.2, -16);
+  b.cyl(mat.darkWood, 0.45, 0.04, 4.6, 1.04, -7.4); b.cyl(mat.frame, 0.05, 0.75, 4.6, 0.67, -7.4);
+  chair(b, 4.6, -6.75, Math.PI, mat.darkWood); chair(b, 4.6, -8.05, 0, mat.darkWood);
+  b.box(mat.metal, 0.04, 1.0, 0.04, 4.3, 0.4, -9.95); b.box(mat.metal, 0.04, 1.0, 0.04, 4.7, 0.4, -9.95);   // tangga kolam
+  plant(b, -8.4, -16.4, 1.3); plant(b, 8.4, -16.4, 1.3); plant(b, -6.6, -7.9, 1); plant(b, -8.4, -9.1, 1.1);
+  tree(b, -10, -15.5, 1.1); tree(b, 10, -16, 1);
+  b.into(pool);
+}
+
+/* ================= CARPORT, HALAMAN, PAGAR ================= */
+const paving = M(0xcfcac1), carportMat = M(0xf4f1eb, { roughness: 0.75 });
+const park = new THREE.Group(); park.userData.zone = 3;
+const carport = new THREE.Group(); carport.userData.zone = 3;
+{
+  const b = Builder();
+  b.box(paving, 10.1, 0.08, 9.7, 6.55, 0.04, 11.05);
+  car(b, 4.2, 10.4, Math.PI, mat.carWhite);
+  car(b, 8.6, 10.4, Math.PI, mat.carGray);
+  // jalan setapak & taman depan
+  for (let k = 0; k < 7; k++) b.box(mat.stone, 0.9, 0.06, 0.6, 0.8 + k * 0.45, 0.03, 15 - k * 1.2);
+  tree(b, -8, 12, 1.1); tree(b, -4.2, 9, 0.9); tree(b, -10, 7.5, 0.8);
+  for (let x = -11.3; x < 0.5; x += 1.1) b.leaf(mat.green2, 0.6, x, 0.5, 15.2, x);
+  gardenLamp(b, -1, 9); gardenLamp(b, -1, 13); gardenLamp(b, 1.1, 7);
+  plant(b, -1.6, 6.6, 1.1);
+  b.into(park);
+
+  const c = Builder();
+  c.box(carportMat, 10.1, 0.22, 7.6, 6.55, 3.0, 10.0);
+  c.box(mat.wood, 10.0, 0.02, 7.5, 6.55, 2.88, 10.0);
+  for (const [x, z] of [[1.75, 13.6], [11.35, 13.6], [11.35, 6.4]]) c.box(mat.frame, 0.15, 2.9, 0.15, x, 1.45, z);
+  c.into(carport);
+}
+const site = new THREE.Group();
+{
+  const b = Builder();
+  // tanah berlubang di posisi kolam
+  [[-220, PZ2, 220, 220], [-220, -220, 220, PZ1], [-220, PZ1, PX1, PZ2], [PX2, PZ1, 220, PZ2]].forEach(([x1, z1, x2, z2]) =>
+    b.box(mat.grass, x2 - x1, 0.1, z2 - z1, (x1 + x2) / 2, -0.05, (z1 + z2) / 2));
+  b.box(mat.road, 440, 0.06, 8, 0, 0.03, 21);
+  for (let x = -200; x < 200; x += 6) b.box(mat.white, 2.4, 0.07, 0.2, x, 0.07, 21);
+  b.box(mat.stone, 440, 0.12, 1.2, 0, 0.06, 16.6);
+  // pagar keliling, pagar depan & gerbang
+  b.box(mat.white, 0.2, 2, 34, -12, 1, -1); b.box(mat.white, 0.2, 2, 34, 12, 1, -1); b.box(mat.white, 24, 2, 0.2, 0, 1, -18);
+  b.box(mat.white, 13.5, 0.8, 0.25, -5.25, 0.4, 16);
+  for (let x = -11.9; x < 1.4; x += 0.25) b.box(mat.wood, 0.08, 1.0, 0.08, x, 1.3, 16);
+  for (let x = 1.6; x < 11.9; x += 0.22) b.box(mat.frame, 0.06, 1.7, 0.06, x, 0.95, 16);
+  b.box(mat.frame, 10.4, 0.08, 0.08, 6.75, 1.8, 16); b.box(mat.frame, 10.4, 0.08, 0.08, 6.75, 0.1, 16);
+  // rumah tetangga & pepohonan
+  [[-26, -2, 12, 6.5], [26, 0, 12, 7], [-26, -26, 10, 6], [24, -26, 11, 6.5]].forEach(([x, z, s, h]) => {
+    b.box(mat.white, s, h, s, x, h / 2, z); b.box(mat.stoneDark, s + 1, 0.4, s + 1, x, h + 0.2, z);
+    b.box(mat.glass, s + 0.05, 1.4, s * 0.5, x, 1.6, z); b.box(mat.glass, s + 0.05, 1.4, s * 0.5, x, h - 1.6, z);
+  });
+  [[-16, 22, 1.2], [-4, 26, 1], [14, 26, 1.1], [30, 22, 1.3], [-34, 12, 1.2], [36, 12, 1], [-18, -30, 1.2], [16, -32, 1.3], [0, -26, 1.1]]
+    .forEach(([x, z, s]) => tree(b, x, z, s));
+  b.into(site);
+}
+world.add(pool, park, carport, site);
+const warm = [];
+[[floor1, 0.5, 3.3], [floor1, 0.5, -3], [floor1, -4.5, 3.5], [floor2, 0.2, 0], [floor2, -4.7, 3.5], [floor2, 5, 3.4]].forEach(([f, x, z]) => {
+  const l = new THREE.PointLight(0xffb36b, 0, 0, 2);
+  l.position.set(x, 2.5, z); f.add(l); warm.push(l);
+});
+mat.glass.emissive.setHex(0xffb366); mat.shade.emissive.setHex(0xffc27a); mat.water.emissive.setHex(0x22a6c8);
+
+/* ================= DATA PENGERJAAN ================= */
+const fmt = (n, d = 1) => n.toLocaleString('id-ID', { maximumFractionDigits: d });
+const up = n => Math.ceil(n).toLocaleString('id-ID');
+const areaOf = r => (r[3] - r[1]) * (r[4] - r[2]);
+const sumFinish = (rooms, f) => rooms.filter(r => r[5] === f).reduce((s, r) => s + areaOf(r), 0);
+const beton = (V, mutu) => {   // komposisi per m³ (SNI 7394): K-225 = 371/698/1047 kg, K-300 = 413/681/1021 kg
+  const [pc, ps, kr] = mutu === 300 ? [413, 681, 1021] : [371, 698, 1047];
+  return [
+    ['Semen Portland 50 kg', up(V * pc / 50) + ' sak'], ['Pasir beton', fmt(V * ps / 1400) + ' m³'],
+    ['Batu split 1–2 cm', fmt(V * kr / 1350) + ' m³'], ['Air kerja', fmt(V * 215, 0) + ' liter'],
+  ];
+};
+const dindingMat = m2 => [
+  ['Bata ringan 60×20×10 cm', up(m2 * 8.33) + ' bh'], ['Mortar perekat 40 kg', up(m2 / 9) + ' sak'],
+  ['Semen plester & acian', up(m2 * 2 * 6.24 / 50) + ' sak'], ['Pasir plester', fmt(m2 * 2 * 0.024) + ' m³'],
+  ['Cat tembok (2 lapis)', up(m2 * 2 * 2 / 10 / 20) + ' pail 20 L'],
+];
+const roomRows = rooms => rooms.filter(r => r[0]).map(r => [r[0], `${fmt(r[3] - r[1])} × ${fmt(r[4] - r[2])} m · ${fmt(areaOf(r))} m²`]);
+const zoneRooms = [rooms1, rooms2];
+
+function zoneData(i) {
+  if (i === 0) {
+    const A = 14 * 12, dinding = st1.wallLen * WH - st1.open;
+    const foot = 16 * 1.2 * 1.2 * 0.3, kol = 16 * 0.09 * (FH + 1), sloof = st1.wallLen * 0.2 * 0.3, V = foot + kol + sloof;
+    const bk = st1.wallLen * 0.4, kmWall = (2 * (2.5 + 2.5) + 2 * (2.5 + 2.5)) * 2.2;
+    return {
+      label: 'Ruang keluarga, 3 kamar, dapur & ruang makan', A,
+      ukuran: [['grp', 'Ruangan'], ...roomRows(rooms1), ['grp', 'Struktur'],
+        ['Luas bangunan', A + ' m²'], ['Tinggi lantai', '3,3 m · peil +30 cm'], ['Pondasi', 'Footplat 120×120 cm · 16 titik + batu kali'],
+        ['Sloof', '20 × 30 cm'], ['Kolom', '16 bh · 30 × 30 cm'], ['Tangga', '14 anak tangga · 23,5 / 28,5 cm'],
+        ['Mutu beton', "K-225 (fc' 20 MPa)"], ['Volume beton', fmt(V) + ' m³']],
+      material: [['grp', 'Pondasi & struktur beton'], ...beton(V, 225), ['Besi ulir D13 + polos Ø8', fmt(V * 110, 0) + ' kg'],
+        ['Batu kali pondasi', fmt(bk * 1.2) + ' m³'], ['Semen pasangan batu kali', up(bk * 163 / 50) + ' sak'],
+        ['Pasir pasang', fmt(bk * 0.52) + ' m³'], ['Pasir urug bawah lantai 10 cm', fmt(A * 0.1) + ' m³'],
+        ['Multipleks bekisting 12 mm', up((16 * 4 * 0.3 * (FH + 1) + st1.wallLen * 0.6) / 2.98) + ' lembar'],
+        ['grp', `Dinding (${fmt(dinding, 0)} m²)`], ...dindingMat(dinding),
+        ['grp', 'Lantai & kusen'], ['Granit 60×60 cm', fmt(sumFinish(rooms1, 'granit') * 1.05) + ' m²'],
+        ['Parket kayu (kamar)', fmt(sumFinish(rooms1, 'parket') * 1.05) + ' m²'], ['Keramik 40×40 (kamar ART)', fmt(sumFinish(rooms1, 'keramik') * 1.05) + ' m²'],
+        ['Keramik KM lantai 30×30', fmt(sumFinish(rooms1, 'km') * 1.05) + ' m²'], ['Keramik dinding KM 30×60', fmt(kmWall) + ' m²'],
+        ['Pintu & kusen kayu', st1.doors + ' unit'], ['Jendela / pintu kaca aluminium', st1.win + ' unit'], ['Kaca 6–8 mm', fmt(st1.glass) + ' m²'],
+        ['Plafon gypsum 9 mm', up(A / 2.88) + ' lembar'],
+        ['grp', 'Sanitair & dapur'], ['Kloset duduk', '2 bh'], ['Wastafel + cermin', '2 bh'], ['Shower + partisi kaca', '2 set'],
+        ['Kitchen set + island', '1 set'], ['Bak cuci piring', '1 bh']],
+      alat: [['grp', 'Struktur'], ['Excavator mini', 'galian pondasi'], ['Molen beton 350 L', 'aduk beton & mortar'],
+        ['Truk mixer 7 m³', `±${up(V / 7)} rit`], ['Vibrator beton', 'memadatkan adukan'], ['Bar bender & bar cutter', 'tekuk & potong besi'],
+        ['Stamper', 'padatkan urugan'], ['Waterpass & theodolit', 'cek level & siku'], ['Scaffolding', 'perancah kolom'],
+        ['grp', 'Finishing'], ['Gerinda & pemotong keramik', 'potong granit/keramik'], ['Bor & obeng listrik', 'kusen, plafon, instalasi'],
+        ['Mesin amplas', 'haluskan parket']],
+      tahapan: [['Pembersihan lahan & bowplank', '1 minggu'], ['Galian & pondasi footplat + batu kali', '3 minggu'],
+        ['Sloof & kolom lantai 1', '2 minggu'], ['Dinding bata ringan', '3 minggu'], ['Instalasi listrik & air (MEP)', '2 minggu'],
+        ['Plester, acian & plafon', '3 minggu'], ['Lantai granit, parket & keramik', '2 minggu'], ['Kusen, pintu, kaca & kitchen set', '2 minggu'],
+        ['Cat & sanitair', '2 minggu']],
+    };
+  }
+  if (i === 1) {
+    const slab = slab2.reduce((s, [x1, z1, x2, z2]) => s + (x2 - x1) * (z2 - z1), 0);
+    const roofA = 15.6 * 13.6 + 6.1 * 1.4, dinding = st2.wallLen * WH - st2.open;
+    const vPlat = slab * 0.12, vBal = st1.wallLen * 0.2 * 0.4, vKol = 16 * 0.09 * FH, vRing = st2.wallLen * 0.15 * 0.2, vAtap = roofA * 0.12;
+    const V = vPlat + vBal + vKol + vRing + vAtap, balkon = sumFinish(rooms2, 'outdoor');
+    return {
+      label: '3 kamar anak, ruang bermain & 2 balkon', A: slab,
+      ukuran: [['grp', 'Ruangan'], ...roomRows(rooms2), ['grp', 'Struktur'],
+        ['Luas lantai + balkon', fmt(slab) + ' m²'], ['Plat lantai', '12 cm'], ['Balok lantai', '20 × 40 cm'],
+        ['Kolom', '16 bh · 30 × 30 cm'], ['Ring balok', '15 × 20 cm'], ['Atap', `dak beton 12 cm · ${fmt(roofA)} m²`],
+        ['Mutu beton', "K-225 (fc' 20 MPa)"], ['Volume beton', fmt(V) + ' m³']],
+      material: [['grp', 'Struktur beton (plat, balok, kolom, dak)'], ...beton(V, 225), ['Besi ulir D13 + wiremesh/polos Ø10', fmt(V * 100, 0) + ' kg'],
+        ['Multipleks bekisting 12 mm', up((slab + roofA + st1.wallLen * 0.8) / 2.98) + ' lembar'],
+        ['Perancah (steger)', `±${up(slab / 2.2)} set`],
+        ['grp', `Dinding (${fmt(dinding, 0)} m²)`], ...dindingMat(dinding),
+        ['grp', 'Lantai, kusen & atap'], ['Parket kayu', fmt(sumFinish(rooms2, 'parket') * 1.05) + ' m²'],
+        ['Keramik outdoor 40×40 (balkon)', fmt(balkon * 1.05) + ' m²'], ['Keramik KM', fmt(sumFinish(rooms2, 'km') * 1.05) + ' m² + dinding ' + fmt(2 * (4.5 + 2) * 2.2) + ' m²'],
+        ['Pintu & kusen kayu', st2.doors + ' unit'], ['Jendela / pintu geser kaca', st2.win + ' unit'], ['Kaca 6–8 mm', fmt(st2.glass) + ' m²'],
+        ['Railing kaca tempered 10 mm', fmt(4 + 4 + 5.5 + 4 + 6 + 5) + ' m'], ['Kisi kayu fasad', '22 batang'],
+        ['Membran waterproofing dak', fmt(roofA * 1.15) + ' m²'], ['Panel surya 550 Wp', '8 unit'], ['Toren air 1.000 L', '1 bh'],
+        ['grp', 'Sanitair'], ['Bathtub', '1 bh'], ['Kloset duduk', '1 bh'], ['Wastafel ganda + cermin', '1 set']],
+      alat: [['grp', 'Struktur'], ['Truk mixer 7 m³', `±${up(V / 7)} rit`], ['Concrete pump', 'cor plat & dak atap'],
+        ['Perancah / steger', 'penyangga bekisting plat'], ['Vibrator beton', 'memadatkan adukan'], ['Bar bender & bar cutter', 'tekuk & potong besi'],
+        ['Katrol / hoist material', 'angkat material ke lantai 2'], ['Waterpass', 'cek kerataan plat'],
+        ['grp', 'Finishing'], ['Torch / roller', 'pasang waterproofing'], ['Gerinda & pemotong keramik', 'keramik & railing'],
+        ['Bor & obeng listrik', 'kusen, plafon, panel surya']],
+      tahapan: [['Bekisting & pembesian balok + plat lantai 2', '2 minggu'], ['Pengecoran plat lantai 2', '2 hari'],
+        ['Curing & bongkar bekisting', '3 minggu'], ['Kolom lantai 2 & dinding', '3 minggu'], ['Ring balok & dak atap', '3 minggu'],
+        ['Waterproofing, panel surya & toren', '1 minggu'], ['MEP, plester & acian', '3 minggu'],
+        ['Parket, keramik balkon & railing kaca', '2 minggu'], ['Kusen, kaca, kisi kayu & cat', '2 minggu']],
+    };
+  }
+  if (i === 2) {
+    const galian = (PX2 - PX1 + 0.6) * (PZ2 - PZ1 + 0.6) * 1.65;
+    const V = (PX2 - PX1 + 0.4) * (PZ2 - PZ1 + 0.4) * 0.2 + 2 * (PX2 - PX1 + PZ2 - PZ1) * 1.5 * 0.2;
+    const coat = (PX2 - PX1) * (PZ2 - PZ1) + 2 * (PX2 - PX1 + PZ2 - PZ1) * 1.4;
+    const deckA = 18 * 1.1 + 18 * 2.1 + 2 * 3.6 * 5.3;
+    return {
+      label: 'Kolam renang 10 × 4,5 m + dek kayu', A: (PX2 - PX1) * (PZ2 - PZ1),
+      ukuran: [['Ukuran kolam', '10 × 4,5 m · 45 m²'], ['Kedalaman', '1,2 – 1,6 m (rata-rata 1,4 m)'], ['Volume air', fmt(45 * 1.4) + ' m³'],
+        ['Tebal lantai & dinding', '20 cm beton bertulang'], ['Mutu beton', "K-300 kedap air"], ['Volume beton', fmt(V) + ' m³'],
+        ['Volume galian', fmt(galian) + ' m³'], ['Dek kayu', fmt(deckA) + ' m²'], ['Teras batu alam', '14 × 2,5 m · 35 m²']],
+      material: [['grp', 'Struktur kolam'], ...beton(V, 300), ['Besi D13 tulangan ganda', fmt(V * 150, 0) + ' kg'],
+        ['Zat aditif kedap air', up(V * 413 / 50) + ' liter'], ['Beton lantai kerja 5 cm', fmt((PX2 - PX1 + 0.6) * (PZ2 - PZ1 + 0.6) * 0.05) + ' m³'],
+        ['grp', 'Finishing'], ['Coating waterproofing semen', fmt(coat) + ' m²'], ['Mosaik kaca 2,5 × 2,5 cm', fmt(coat * 1.05) + ' m²'],
+        ['Coping batu alam lebar 40 cm', fmt(2 * (10.8 + 5.3)) + ' m'], ['Dek kayu ulin / WPC', fmt(deckA) + ' m²'], ['Batu alam teras', '35 m²'],
+        ['grp', 'Perlengkapan kolam'], ['Pompa sirkulasi 1,5 HP', '1 unit'], ['Sand filter', '1 unit'], ['Skimmer', '2 bh'],
+        ['Inlet & main drain', '4 + 1 bh'], ['Lampu kolam LED', '2 bh'], ['Pipa PVC 2"', '±40 m']],
+      alat: [['Excavator mini', 'galian kolam'], ['Dump truck', `buang tanah ±${up(galian * 1.25 / 6)} rit`], ['Pompa dewatering', 'buang air tanah'],
+        ['Molen beton 350 L', 'aduk beton & coating'], ['Vibrator beton', 'cegah keropos (bocor)'], ['Bar bender & bar cutter', 'tekuk & potong besi'],
+        ['Bekisting & perancah', 'cetak dinding kolam'], ['Gerinda & trowel', 'pasang mosaik'], ['Waterpass', 'cek kemiringan ke main drain']],
+      tahapan: [['Marking & galian', '1 minggu'], ['Lantai kerja & pembesian', '1 minggu'], ['Cor lantai & dinding kolam', '1 minggu'],
+        ['Curing beton', '2 minggu'], ['Waterproofing & uji rendam 3 hari', '1 minggu'], ['Pipa, pompa & filter', '4 hari'],
+        ['Mosaik & coping', '2 minggu'], ['Dek kayu & teras', '1 minggu'], ['Isi air & uji sirkulasi', '3 hari']],
+    };
+  }
+  const A = 10.1 * 9.7, V = A * 0.12, yard = 13.5 * 9.8 - 10, fence = 34 * 2 + 24;
+  return {
+    label: 'Carport 2 mobil, taman depan & pagar', A,
+    ukuran: [['Carport', '10,1 × 9,7 m · ' + fmt(A) + ' m²'], ['Kanopi carport', '10,1 × 7,6 m · tinggi 3 m'], ['Rabat beton', '12 cm bertulang wiremesh'],
+      ['Taman depan', fmt(yard, 0) + ' m²'], ['Pagar keliling', fence + ' m · tinggi 2 m'], ['Pagar & gerbang depan', '24 m · gerbang geser 10 m'],
+      ['Luas tanah', '24 × 34 m · 816 m²']],
+    material: [['grp', 'Lantai carport'], ['Sirtu urug 15 cm', fmt(A * 0.15) + ' m³'], ...beton(V, 225),
+      ['Wiremesh M8 (2,1 × 5,4 m)', up(A / 11.34 * 1.1) + ' lembar'], ['Finishing beton sikat', fmt(A) + ' m²'],
+      ['grp', 'Kanopi'], ['Tiang & rangka baja hollow', '3 tiang + ±45 m rangka'], ['Penutup ACP + plafon kayu', fmt(10.1 * 7.6) + ' m²'],
+      ['grp', 'Taman & pagar'], ['Rumput gajah mini', fmt(yard, 0) + ' m²'], ['Tanah humus 10 cm', fmt(yard * 0.1) + ' m³'],
+      ['Batu pijakan 60×90', '7 bh'], ['Pohon peneduh', '3 bh'], ['Tanaman pagar', '11 bh'], ['Lampu taman', '3 titik'],
+      ['Bata ringan tembok keliling', up(fence * 2 * 8.33) + ' bh'], ['Kisi kayu pagar depan', '54 batang'], ['Gerbang besi geser', '1 unit']],
+    alat: [['Stamper / baby roller', 'padatkan sirtu'], ['Molen beton 350 L', 'aduk beton rabat'], ['Truk mixer 7 m³', `±${up(V / 7)} rit`],
+      ['Mesin las', 'rangka kanopi & gerbang'], ['Gerinda potong', 'potong besi & hollow'], ['Bor listrik', 'pasang ACP & lampu'],
+      ['Cangkul, sekop & gerobak', 'taman & urugan']],
+    tahapan: [['Urugan sirtu & pemadatan', '4 hari'], ['Wiremesh & cor rabat beton', '3 hari'], ['Curing beton', '7 hari'],
+      ['Tiang & rangka kanopi', '1 minggu'], ['Tembok keliling & pagar depan', '2 minggu'], ['Gerbang geser', '4 hari'],
+      ['Taman, batu pijakan & lampu', '1 minggu']],
+  };
+}
+
+/* ================= PANEL ================= */
+const zones = [
+  { name: 'Lantai 1', short: 'Lt 1', mats: [face1], view: { pos: [-12, H0 + 18, 15], target: [0, H0, -0.5] } },
+  { name: 'Lantai 2', short: 'Lt 2', mats: [face2], view: { pos: [-12, H0 + FH + 18, 16], target: [0, H0 + FH, 0.5] } },
+  { name: 'Kolam Renang', short: 'Kolam', mats: [coping, deck], view: { pos: [13, 12, -27], target: [0, 0.5, -11] } },
+  { name: 'Carport & Halaman', short: 'Carport', mats: [paving, carportMat], view: { pos: [19, 12, 23], target: [5, 0, 11] } },
+];
+zones.forEach((z, i) => Object.assign(z, zoneData(i)));
+const rows = list => list.map(([a, b]) => a === 'grp'
+  ? `<div class="grp">${b}</div>` : `<div class="row"><span>${a}</span><b>${b}</b></div>`).join('');
+let current = null, tab = 'ukuran';
+const $ = id => document.getElementById(id);
+const tabBody = $('tabBody');
+function renderTab() {
+  const d = current;
+  tabBody.innerHTML = {
+    ukuran: rows(d.ukuran),
+    material: rows(d.material) + '<p class="note">Estimasi ilustrasi dari volume pekerjaan (komposisi beton SNI 7394), belum termasuk sisa material. Bukan RAB resmi.</p>',
+    alat: rows(d.alat),
+    tahapan: rows(d.tahapan.map(([a, b], k) => [`${k + 1}. ${a}`, b])),
+  }[tab];
+  tabBody.scrollTop = 0;
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+}
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; renderTab(); }));
+
+/* ================= INTERAKSI & TRANSISI ================= */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+controls.autoRotate = false;
+controls.autoRotateSpeed = 0.4;
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+const tip = $('tip'), unit = $('unit'), labels = $('labels');
+let hovered = -1, mode = 'world', busy = false, down = null, tw = null, labelEls = [];
+const pickables = [floor1, floor2, roof, pool, park, carport];
+// bagian yang terangkat (atap/lantai atas) & dinding yang diturunkan saat melihat isi lantai
+const lifts = [floor2, roof, carport].map(obj => ({ obj, base: obj.position.y, cur: 0, target: 0 }));
+const wallSets = [{ g: walls1, cur: 1, target: 1 }, { g: walls2, cur: 1, target: 1 }];
+
+const nav = $('floors');
+[1, 0, 2, 3].forEach(i => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = zones[i].short; b.setAttribute('aria-label', zones[i].name); b.dataset.zone = i;
+  b.addEventListener('mouseenter', () => setHover(i));
+  b.addEventListener('focus', () => setHover(i));
+  b.addEventListener('mouseleave', () => setHover(-1));
+  b.addEventListener('click', () => openZone(i));
+  nav.appendChild(b);
+});
+
+function zoneAt(e) {
+  const r = canvas.getBoundingClientRect();
+  ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  let o = ray.intersectObjects(pickables, true)[0]?.object;
+  while (o && o.userData.zone === undefined) o = o.parent;
+  return o ? o.userData.zone : -1;
+}
+function setHover(i) {
+  hovered = i;
+  nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.zone === i));
+  canvas.style.cursor = i >= 0 ? 'pointer' : 'grab';
+}
+canvas.addEventListener('pointermove', e => {
+  if (mode !== 'world' || busy || !built() || !hero.classList.contains('live')) return;
+  const i = zoneAt(e);
+  setHover(i);
+  tip.style.opacity = i >= 0 ? 1 : 0;
+  if (i >= 0) {
+    const r = hero.getBoundingClientRect();
+    tip.innerHTML = `<b>${zones[i].name}</b> · ${zones[i].label}`;
+    tip.style.left = e.clientX - r.left + 16 + 'px';
+    tip.style.top = e.clientY - r.top + 16 + 'px';
+  }
+});
+canvas.addEventListener('pointerleave', () => { if (mode === 'world') setHover(-1); tip.style.opacity = 0; });
+canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;   // seret = putar, bukan klik
+  if (mode === 'world' && built() && hero.classList.contains('live')) { const i = zoneAt(e); if (i >= 0) openZone(i); }
+});
+
+const ease = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+function tween(pos, target, dur) {
+  return new Promise(res => {
+    tw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...pos), t1: new THREE.Vector3(...target),
+           start: performance.now(), dur: reduce ? 0 : dur, res };
+  });
+}
+const toggleUI = () => {};   // tampil/sembunyi UI diatur di tick() sesuai progres bangun
+
+function showLabels(i) {
+  labels.innerHTML = '';
+  labelEls = [];
+  if (i > 1) return;
+  const y = H0 + i * FH + 0.4;
+  for (const r of zoneRooms[i]) if (r[0]) {
+    const el = document.createElement('span');
+    el.textContent = r[0];
+    labels.appendChild(el);
+    labelEls.push({ el, p: new THREE.Vector3((r[1] + r[3]) / 2, y, (r[2] + r[4]) / 2) });
+  }
+}
+
+async function openZone(i) {
+  if (busy || mode !== 'world') return;
+  busy = true; mode = 'zone';
+  tip.style.opacity = 0; setHover(-1); toggleUI(false);
+  controls.autoRotate = false;
+  current = zones[i]; tab = 'ukuran';
+  $('uTitle').textContent = current.name;
+  $('uSub').textContent = `${current.label} · ${fmt(current.A)} m²`;
+  renderTab();
+  // angkat bagian di atas lantai yang dipilih & turunkan dindingnya (efek rumah boneka)
+  if (i === 0) { lifts.forEach(l => l.target = 30); wallSets[0].target = 0.55; }
+  if (i === 1) { lifts[1].target = 30; lifts[2].target = 30; wallSets[1].target = 0.55; }
+  hero.classList.add('plan'); resize();
+  unit.classList.add('show');
+  await tween(current.view.pos, current.view.target, 1700);
+  showLabels(i);
+  busy = false;
+}
+async function closeZone() {
+  if (busy || mode !== 'zone') return;
+  busy = true;
+  unit.classList.remove('show');
+  labels.innerHTML = ''; labelEls = [];
+  lifts.forEach(l => l.target = 0); wallSets.forEach(w => w.target = 1);
+  mode = 'world';
+  hero.classList.remove('plan'); resize();
+  await tween(HOME.pos, HOME.target, 1700);
+  toggleUI(true);
+  busy = false;
+}
+$('back').addEventListener('click', closeZone);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeZone(); });
+
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType }));
+composer.addPass(new RenderPass(scene, camera));
+const gtao = new GTAOPass(scene, camera, 1, 1);   // ambient occlusion: bayangan halus di sudut & celah
+composer.addPass(gtao);
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0, 0.4, 1.6);   // pendar lampu saat senja
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+/* ===== URUTAN RENDER (Blender): 160 gambar, diputar sesuai gulir ===== */
+const SEQ_N = 160, seqC = document.getElementById('seq'), seqX = seqC.getContext('2d');
+const seqImg = Array.from({ length: SEQ_N }, (_, i) => {
+  const im = new Image(); im.decoding = 'async'; im.src = `frames/f_${String(i + 1).padStart(3, '0')}.jpg`; return im;
+});
+const ok = im => im.complete && im.naturalWidth > 0;
+let seqLast = -1;
+function drawSeq(p) {
+  let i = Math.round(p * (SEQ_N - 1));
+  while (i > 0 && !ok(seqImg[i])) i--;          // frame belum termuat: pakai yang terdekat sebelumnya
+  if (i === seqLast || !ok(seqImg[i])) return;
+  seqLast = i;
+  const im = seqImg[i], W = seqC.width, H = seqC.height, iw = im.naturalWidth, ih = im.naturalHeight;
+  // layar tegak (HP): rumah tetap utuh — gambar tidak dipotong lebih dari 45% lebarnya; sisa diisi versi buram
+  const cover = Math.max(W / iw, H / ih);
+  if (hero.clientWidth > 760 && hero.clientWidth > hero.clientHeight * 1.2) {               // layar lebar: rumah digeser ke kanan, menjauhi judul (seperti versi 3D)
+    const k = Math.max(cover, 1.24 * W / iw);
+    seqX.drawImage(im, (W - iw * k) / 2 + 0.12 * W, (H - ih * k) / 2, iw * k, ih * k); return;
+  }
+  const k = Math.min(cover, Math.max(W / iw, W / (iw * 0.55)));
+  if (k < cover) { const c = cover * 1.15; seqX.filter = 'blur(24px)'; seqX.drawImage(im, (W - iw * c) / 2, (H - ih * c) / 2, iw * c, ih * c); seqX.filter = 'none'; }   // diperbesar agar tepi buram tidak transparan
+  seqX.drawImage(im, (W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k);
+}
+
+function resize() {
+  seqC.width = hero.clientWidth * Math.min(devicePixelRatio, 2); seqC.height = hero.clientHeight * Math.min(devicePixelRatio, 2); seqLast = -1;
+  const w = hero.clientWidth, h = hero.clientHeight;
+  renderer.setSize(w, h, false);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.fov = Math.min(68, 38 * Math.max(1, 1.5 / camera.aspect));   // layar sempit: pandangan dilebarkan
+  // geser model menjauhi teks/kartu: rumah ke kanan, saat panel buka ke kiri (HP: naik di atas panel)
+  const isZone = mode === 'zone';
+  if (w > 760) camera.setViewOffset(w, h, isZone ? w * 0.18 : -w * 0.14, 0, w, h);
+  else camera.setViewOffset(w, h, 0, isZone ? h * 0.25 : 0, w, h);
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+const ACCENT = new THREE.Color(0xe8762b), v = new THREE.Vector3();
+const glow = zones.map(() => 0);
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const R = (p, a, b) => ease(clamp01((p - a) / (b - a)));
+let pS = 0;
+const built = () => pS > 0.97;
+const progress = () => clamp01(-track.getBoundingClientRect().top / Math.max(1, track.offsetHeight - innerHeight));
+const phases = [
+  [0, '01 — PONDASI', 'Pondasi & sloof', 'Footplat, batu kali, dan plat lantai dasar.'],
+  [0.08, '02 — STRUKTUR', 'Kolom & balok', '16 kolom 30×30 cm dan balok beton bertulang.'],
+  [0.22, '03 — LANTAI 2', 'Plat lantai & dak atap', 'Plat 12 cm dicor, lalu dak atap ditutup.'],
+  [0.46, '04 — DINDING', 'Dinding, kaca & kisi kayu', 'Bata ringan, jendela aluminium, fasad kayu.'],
+  [0.62, '05 — INTERIOR', 'Lantai & perabot', 'Granit, parket, kitchen set, dan furnitur.'],
+  [0.76, '06 — LANSKAP', 'Kolam, carport & taman', 'Kolam 10 × 4,5 m, carport 2 mobil, taman depan.'],
+  [0.9, '07 — SERAH TERIMA', 'Siap dihuni', 'Lampu menyala, rumah siap diserahkan.'],
+];
+let lastPh = -1;
+const ph = { box: $('phase'), no: $('phNo'), title: $('phTitle'), desc: $('phDesc') };
+const heroText = $('heroText'), hintEl = $('hint');
+const camA = Math.atan2(HOME.pos[2], HOME.pos[0]), camR = Math.hypot(HOME.pos[0], HOME.pos[2]);
+const camPos = new THREE.Vector3(), camTgt = new THREE.Vector3();
+const SUN_DAY = new THREE.Color(0xfff0d8), SUN_DUSK = new THREE.Color(0xff9a5a);
+const grow = (o, k, extra = 1) => { o.scale.y = Math.max(k * extra, 0.0001); o.visible = k > 0.001; };
+const drop = (o, k, base, h = 6) => { o.position.y = base + (1 - k) * h; o.visible = k > 0.001; };
+
+function tick(now) {
+  pS += (progress() - pS) * (reduce ? 1 : 0.08);
+  const pE = mode === 'zone' ? 1 : pS;          // saat melihat rincian, rumah selalu utuh
+
+  if (tw) {
+    const k = tw.dur ? Math.min(1, (now - tw.start) / tw.dur) : 1, e = ease(k);
+    camera.position.lerpVectors(tw.p0, tw.p1, e);
+    controls.target.lerpVectors(tw.t0, tw.t1, e);
+    if (k >= 1) { const r = tw.res; tw = null; r(); }
+  } else if (mode === 'world' && !built()) {
+    // kamera mengikuti gulir: dari dekat pondasi, memutar pelan ke posisi akhir
+    const e = ease(pS), a = camA - 0.9 * (1 - e), r = 24 + (camR - 24) * e;
+    camPos.set(Math.cos(a) * r, 10 + (HOME.pos[1] - 10) * e, Math.sin(a) * r);
+    camTgt.set(0, 1.5 + (HOME.target[1] - 1.5) * e, HOME.target[2] * e);
+    camera.position.lerp(camPos, reduce ? 1 : 0.1);
+    controls.target.lerp(camTgt, reduce ? 1 : 0.1);
+  }
+  controls.enabled = !tw && (built() || mode === 'zone');
+
+  // ---- urutan pembangunan ----
+  const s = reduce ? 1 : 0.07;
+  for (const l of lifts) l.cur += (l.target - l.cur) * s;
+  for (const w of wallSets) w.cur += (w.target - w.cur) * s;
+  const [lf2, lRoof, lCar] = lifts;
+  const kW1 = R(pE, 0.46, 0.56), kW2 = R(pE, 0.52, 0.62);
+  grow(cols1, R(pE, 0.08, 0.18)); cols1.visible &&= kW1 < 1;
+  grow(stairs1, R(pE, 0.14, 0.22));
+  drop(beams1, R(pE, 0.18, 0.26), 0); beams1.visible &&= kW1 < 1;
+  floor2.position.y = lf2.base + lf2.cur; floor2.visible = lf2.cur < 25;
+  drop(slab2G, R(pE, 0.24, 0.32), 0);
+  grow(cols2, R(pE, 0.3, 0.38)); cols2.visible &&= kW2 < 1;
+  drop(beams2, R(pE, 0.36, 0.42), 0); beams2.visible &&= kW2 < 1;
+  const kRoof = R(pE, 0.4, 0.48);
+  roof.position.y = lRoof.base + lRoof.cur + (1 - kRoof) * 8; roof.visible = kRoof > 0.001 && lRoof.cur < 25;
+  grow(walls1, kW1, wallSets[0].cur); grow(walls2, kW2, wallSets[1].cur);
+  grow(furn1, R(pE, 0.62, 0.7)); grow(furn2, R(pE, 0.66, 0.74));
+  const kLand = R(pE, 0.74, 0.86);
+  for (const o of [site, pool, park]) { o.position.y = -(1 - kLand) * 4; o.visible = kLand > 0.001; }
+  studioFloor.visible = kLand < 0.995;
+  const kCar = R(pE, 0.8, 0.88);
+  carport.position.y = lCar.base + lCar.cur + (1 - kCar) * 6; carport.visible = kCar > 0.001 && lCar.cur < 25;
+
+  // ---- studio putih → senja dengan lampu hangat ----
+  const d = mode === 'zone' ? 0.35 : R(pE, 0.86, 1);
+  sky.material.uniforms.top.value.lerpColors(STUDIO, DUSK_TOP, d);
+  sky.material.uniforms.bottom.value.lerpColors(STUDIO, DUSK_BOT, d);
+  scene.fog.color.lerpColors(STUDIO, FOG_DUSK, d);
+  scene.fog.near = 140 - 80 * d; scene.fog.far = 420 - 200 * d;
+  sun.color.lerpColors(SUN_DAY, SUN_DUSK, d);
+  sun.intensity = 2.6 - 1.7 * d;
+  sun.position.set(28, 44 - 24 * d, 24);
+  hemi.intensity = 0.55 - 0.3 * d;
+  warm.forEach(l => { l.intensity = 22 * d; });
+  mat.glass.emissiveIntensity = 0.55 * d;
+  mat.shade.emissiveIntensity = 0.3 + 3 * d;
+  mat.water.emissiveIntensity = 0.7 * d;
+  bloom.strength = 0.6 * d;
+  renderer.toneMappingExposure = 0.95 - 0.3 * d;
+  const e = d > 0.5 ? env.dusk : env.day; if (e && scene.environment !== e) scene.environment = e;
+
+  // ---- teks & tombol ----
+  heroText.style.opacity = 1 - clamp01((pS - 0.015) / 0.05);
+  heroText.style.visibility = pS > 0.07 ? 'hidden' : 'visible';
+  let k = 0;
+  for (let i = 0; i < phases.length; i++) if (pS >= phases[i][0]) k = i;
+  if (k !== lastPh) { lastPh = k; [, ph.no.textContent, ph.title.textContent, ph.desc.textContent] = phases[k]; }
+  ph.box.style.opacity = pS > 0.04 && !built() && mode === 'world' ? 1 : 0;
+  ph.box.style.setProperty('--p', (pS * 100).toFixed(1) + '%');
+  const showNav = built() && mode === 'world' && !busy;
+  nav.classList.toggle('hide', !showNav); hintEl.classList.toggle('hide', !showNav);
+  hero.classList.toggle('built', built());
+
+  zones.forEach((z, i) => {
+    glow[i] += ((i === hovered && mode === 'world' ? 1 : 0) - glow[i]) * (reduce ? 1 : 0.12);
+    z.mats.forEach(m => m.emissive.copy(ACCENT).multiplyScalar(glow[i] * 0.4));
+  });
+  const seqOn = ok(seqImg[0]) && mode === 'world' && !busy;
+  hero.classList.toggle('live', !seqOn);
+  controls.update();
+  if (seqOn) drawSeq(pS); else composer.render();
+  if (labelEls.length) {
+    const w = hero.clientWidth, h = hero.clientHeight;
+    for (const { el, p } of labelEls) {
+      v.copy(p).project(camera);
+      el.style.left = (v.x + 1) / 2 * w + 'px';
+      el.style.top = (1 - v.y) / 2 * h + 'px';
+      el.style.opacity = v.z < 1 ? 1 : 0;
+    }
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
